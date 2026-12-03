@@ -48,22 +48,24 @@ Send-Text "{END} 1967"; Snap $w "4-detalle-editado"
 if (-not (Click-Class $w "Edit")) { throw "Al escribir se ha salido del detalle" }
 if (-not (Click-Text $w "← Back")) { if (-not (Click-Text $w "Back")) { throw "No hay botón para volver" } }
 Snap $w "5-lista-tras-volver"
-if ((Count-Text "Cien años de soledad 1967") -ne 1) { throw "La lista no muestra el título editado" }
+$tituloEditado = "Cien años de soledad 1967"
+if ((Count-Text $tituloEditado) -ne 1) { throw "La lista no muestra el título editado" }
 
 # Ajustes y vuelta a Libros por la barra lateral.
 if (-not (Click-Sidebar "Ajustes")) { throw "No está Ajustes en la barra lateral" }
 Snap $w "6-ajustes"
+if (Click-Text $w "F2: por definir") { Snap $w "7-ajuste-cambiado" }
 if (-not (Click-Sidebar "Libros")) { throw "No está Libros en la barra lateral" }
-Snap $w "7-libros"
-if ((Count-Text "Cien años de soledad 1967") -ne 1) { throw "Al volver a Libros no se ve la biblioteca" }
+Snap $w "8-libros"
+if ((Count-Text $tituloEditado) -ne 1) { throw "Al volver a Libros no se ve la biblioteca" }
 
 # Al volver a abrir se conservan los libros.
 Stop-Process -Id $app.Id -Force; Start-Sleep -Seconds 2
 $app = Start-App "$bin\BookApp.exe" "bookapp2"
 if ($app.HasExited) { throw "La app se ha cerrado al volver a abrirla" }
 $w = Get-AppWindow $app.Id
-Snap $w "8-tras-reiniciar"
-if ((Count-Text "Cien años de soledad 1967") -ne 1) { throw "No se ha conservado el título editado" }
+Snap $w "9-tras-reiniciar"
+if ((Count-Text $tituloEditado) -ne 1) { throw "No se ha conservado el título editado" }
 
 Stop-Process -Id $app.Id -Force
 Write-Host "Prueba de Windows superada"
