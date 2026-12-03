@@ -33,6 +33,8 @@ struct BookApp: App {
 #if os(iOS)
             TabView {
                 BookListView(viewModel: bookViewModel)
+                    // Las pestañas conservan su estado: al cambiar de almacenamiento se rehace la lista.
+                    .id(config.storageType)
                     .tabItem { Label("Libros", systemImage: "books.vertical") }
 #if Deseos
                 if config.enableWishlist {
@@ -48,6 +50,9 @@ struct BookApp: App {
 #if Progreso
             .environment(progress)
 #endif
+            .onChange(of: config.storageType) { _, storageType in
+                bookViewModel = BookListViewModel(storageProvider: storageType.makeProvider())
+            }
 #else
             NavigationSplitView {
                 List(selection: $selection) {
@@ -70,6 +75,7 @@ struct BookApp: App {
                 case "libros":
                     // La lista se crea al elegir Libros, con el almacenamiento elegido en Ajustes.
                     BookListView(viewModel: bookViewModel)
+                        .id(config.storageType)
 #if Deseos
                 case "deseos":
                     if config.enableWishlist {
@@ -89,10 +95,10 @@ struct BookApp: App {
 #if Progreso
             .environment(progress)
 #endif
-#endif
             .onChange(of: config.storageType) { _, storageType in
                 bookViewModel = BookListViewModel(storageProvider: storageType.makeProvider())
             }
+#endif
         }
     }
 }
