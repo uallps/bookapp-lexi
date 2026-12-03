@@ -1,11 +1,14 @@
-﻿# Prueba de interfaz en Windows: arranca BookApp, pulsa los controles y guarda
+# Prueba de interfaz en Windows: arranca BookApp, pulsa los controles y guarda
 # capturas y la lista de controles en shots/.
 # Los textos son controles Static (se buscan por texto); los botones con estilo
 # los dibuja SwiftOpenUI (Direct2D). La ventana se coloca siempre en (0,0) con 900x700.
 . "$PSScriptRoot/ui.ps1"
 $bin = swift build --product BookApp --show-bin-path
 
-function Count-Text([string]$text) { @(Get-Controls $w | Where-Object { $_.Text -eq $text }).Count }
+function Count-Text([string]$text) {
+    $expected = Normalize-Text $text
+    @(Get-Controls $w | Where-Object { (Normalize-Text $_.Text) -eq $expected }).Count
+}
 function Count-Like([string]$pattern) { @(Get-Controls $w | Where-Object { $_.Text -like $pattern }).Count }
 
 # Clic en el botón de estado de una fila: el botón pequeño (24 px) a la izquierda del título.
