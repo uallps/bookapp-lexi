@@ -56,7 +56,7 @@ jobs:
           key: windows-build-${{ hashFiles('Package.swift', 'Package.resolved') }}
           restore-keys: windows-build-
       - name: Compilar
-        run: swift build --product BookApp
+        run: swift build --traits Progreso,Busqueda --product BookApp
       - name: Arrancar y probar la interfaz
         run: ./.github/scripts/windows-ui.ps1
       - uses: actions/upload-artifact@v4

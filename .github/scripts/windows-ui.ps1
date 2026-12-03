@@ -3,7 +3,7 @@
 # Los textos son controles Static (se buscan por texto); los botones con estilo
 # los dibuja SwiftOpenUI (Direct2D). La ventana se coloca siempre en (0,0) con 900x700.
 . "$PSScriptRoot/ui.ps1"
-$bin = swift build --product BookApp --show-bin-path
+$bin = swift build --traits Progreso,Busqueda --product BookApp --show-bin-path
 
 function Count-Text([string]$text) {
     $expected = Normalize-Text $text
@@ -50,13 +50,24 @@ if (-not (Click-Text $w "Back")) { if (-not (Click-Text $w "<- Back")) { throw "
 Snap $w "5-lista-tras-volver"
 if ((Count-Text "Cien anos de soledad edicion") -ne 1) { throw "La lista no muestra el titulo editado" }
 
-# Ajustes: activar F1 (Progreso) y volver a Libros.
+# Ajustes: activar F1 (Progreso) y O6 (Búsqueda y ordenación), y volver a Libros.
 if (-not (Click-Sidebar "Ajustes")) { throw "No esta Ajustes en la barra lateral" }
 Snap $w "6-ajustes"
 if (-not (Click-Text $w "F1: Mostrar progreso de lectura")) { throw "No esta el toggle de Progreso en Ajustes" }
-Snap $w "7-progreso-activado"
+if (-not (Click-Text $w "O6: Busqueda y ordenacion")) { throw "No esta el toggle de Busqueda y ordenacion en Ajustes" }
+Snap $w "7-caracteristicas-activadas"
 if (-not (Click-Sidebar "Libros")) { throw "No esta Libros en la barra lateral" }
 Snap $w "8-libros-con-progreso"
+
+# O6: buscar por autor debe filtrar la lista, y vaciar el campo debe restaurarla.
+if (-not (Click-Class $w "Edit")) { throw "No aparece el campo de busqueda" }
+Send-Text "Orwell"; Snap $w "8-busqueda-autor"
+if ((Count-Text "1984") -ne 1 -or (Count-Text "Don Quijote de la Mancha") -ne 0) {
+    throw "La busqueda por autor no filtra la lista"
+}
+if (-not (Click-Class $w "Edit")) { throw "No se puede volver al campo de busqueda" }
+Send-Text "^a{BACKSPACE}"
+if ((Count-Text "Don Quijote de la Mancha") -ne 1) { throw "Al vaciar la busqueda no se restaura la lista" }
 
 # Al volver a abrir se conservan los libros y los ajustes.
 Stop-Process -Id $app.Id -Force; Start-Sleep -Seconds 2
