@@ -7,10 +7,23 @@ final class AppPlugins {
 #if Progreso
     let progress = ProgressPlugin()
 #endif
+#if Favoritos
+    let favorites = FavoritesPlugin()
+#endif
+#if Sesiones && Progreso
+    /// O5 depende de F1: se crea con el plugin de progreso (por eso es `lazy`).
+    lazy var sessions = SessionsPlugin(progress: progress)
+#endif
 
     init() {
 #if Progreso
         PluginRegistry.shared.register(progress)
+#endif
+#if Favoritos
+        PluginRegistry.shared.register(favorites)
+#endif
+#if Sesiones && Progreso
+        PluginRegistry.shared.register(sessions)
 #endif
     }
 }
@@ -21,6 +34,12 @@ extension View {
         self
 #if Progreso
             .environment(plugins.progress)
+#endif
+#if Favoritos
+            .environment(plugins.favorites)
+#endif
+#if Sesiones && Progreso
+            .environment(plugins.sessions)
 #endif
     }
 }

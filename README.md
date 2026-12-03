@@ -27,6 +27,8 @@ que reexporta SwiftOpenUI, así que `import SwiftUI` funciona sin cambiar el có
 | Base | scheme `BookApp` | `swift run BookApp` |
 | Con progreso (F1) | scheme `BookApp Progreso` (target con `Progreso` en *Active Compilation Conditions*) | `swift run --traits Progreso BookApp` |
 | Con importar (O8) | scheme `BookApp Importar` | `swift run --traits Importar BookApp` |
+| Con favoritos (O1) | scheme `BookApp Favoritos` | `swift run --traits Favoritos BookApp` |
+| Con sesiones de lectura (O5, requiere F1) | scheme `BookApp Sesiones` (`Sesiones Progreso`) | `swift run --traits Sesiones BookApp` |
 | Completa (todas) | — | `swift run --traits Completa BookApp` |
 
 ## Almacenamiento (desde la sesión 7)
