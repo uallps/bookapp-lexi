@@ -44,11 +44,11 @@ if ((Count-Text "1984") -ne 1) { throw "Al cambiar estado la fila se ha salido d
 if (-not (Click-Text $w "Cien anos de soledad")) { throw "No esta la fila Cien anos de soledad" }
 Snap $w "3-detalle"
 if (-not (Click-Class $w "Edit")) { throw "El detalle no tiene campo de titulo" }
-Send-Text "{END} (edicion)"; Snap $w "4-detalle-editado"
+Send-Text "{END} edicion"; Snap $w "4-detalle-editado"
 if (-not (Click-Class $w "Edit")) { throw "Al escribir se ha salido del detalle" }
 if (-not (Click-Text $w "Back")) { if (-not (Click-Text $w "<- Back")) { throw "No hay boton para volver" } }
 Snap $w "5-lista-tras-volver"
-if ((Count-Text "Cien anos de soledad (edicion)") -ne 1) { throw "La lista no muestra el titulo editado" }
+if ((Count-Text "Cien anos de soledad edicion") -ne 1) { throw "La lista no muestra el titulo editado" }
 
 # Ajustes: activar F1 (Progreso) y volver a Libros.
 if (-not (Click-Sidebar "Ajustes")) { throw "No esta Ajustes en la barra lateral" }
@@ -64,7 +64,7 @@ $app = Start-App "$bin\BookApp.exe" "bookapp2"
 if ($app.HasExited) { throw "La app se ha cerrado al volver a abrirla" }
 $w = Get-AppWindow $app.Id
 Snap $w "9-tras-reiniciar"
-if ((Count-Text "Cien anos de soledad (edicion)") -ne 1) { throw "No se ha conservado el titulo editado" }
+if ((Count-Text "Cien anos de soledad edicion") -ne 1) { throw "No se ha conservado el titulo editado" }
 
 Stop-Process -Id $app.Id -Force
 Write-Host "Prueba de Windows superada"
