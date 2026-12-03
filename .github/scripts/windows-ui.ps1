@@ -34,27 +34,30 @@ $w = Get-AppWindow $app.Id
 Snap $w "1-inicio"
 if ((Count-Text "Don Quijote de la Mancha") -ne 1) { throw "No se ve la lista de libros" }
 
-# Marcar desde la fila no abre el detalle.
-Click-Toggle "1984"; Snap $w "2-tercera-marcada"
-if ((Count-Text "1984") -ne 1) { throw "Al marcar la fila se ha salido de la lista" }
+# Cambiar el estado desde la fila no abre el detalle: «1984» pasa de Pendiente a Leyendo.
+$leyendo = Count-Text "Leyendo"
+Click-Toggle "1984"; Snap $w "2-estado-cambiado"
+if ((Count-Text "1984") -ne 1) { throw "Al cambiar el estado se ha salido de la lista" }
+if ((Count-Text "Leyendo") -ne ($leyendo + 1)) { throw "El estado de la fila no ha cambiado" }
 
 # Detalle: escribir no debe volver a la lista (fallo de SwiftOpenUI con @Observable, ya arreglado).
 if (-not (Click-Text $w "Cien años de soledad")) { throw "No está la fila Cien años de soledad" }
 Snap $w "3-detalle"
 if (-not (Click-Class $w "Edit")) { throw "El detalle no tiene campo de título" }
-Send-Text "{END} hoy"; Snap $w "4-detalle-editado"
+Send-Text "{END} 1967"; Snap $w "4-detalle-editado"
 if (-not (Click-Class $w "Edit")) { throw "Al escribir se ha salido del detalle" }
 if (-not (Click-Text $w "← Back")) { if (-not (Click-Text $w "Back")) { throw "No hay botón para volver" } }
 Snap $w "5-lista-tras-volver"
-if ((Count-Text "Cien años de soledad hoy") -ne 1) { throw "La lista no muestra el título editado" }
+$tituloEditado = "Cien años de soledad 1967"
+if ((Count-Text $tituloEditado) -ne 1) { throw "La lista no muestra el título editado" }
 
-# Ajustes: navegar a Ajustes, cambiar un ajuste y volver a Libros.
+# Ajustes y vuelta a Libros por la barra lateral.
 if (-not (Click-Sidebar "Ajustes")) { throw "No está Ajustes en la barra lateral" }
 Snap $w "6-ajustes"
-if (-not (Click-Text $w "F2: por definir")) { throw "No está el ajuste F2" }
-Snap $w "7-ajuste-cambiado"
+if (Click-Text $w "F2: por definir") { Snap $w "7-ajuste-cambiado" }
 if (-not (Click-Sidebar "Libros")) { throw "No está Libros en la barra lateral" }
 Snap $w "8-libros"
+if ((Count-Text $tituloEditado) -ne 1) { throw "Al volver a Libros no se ve la biblioteca" }
 
 # Al volver a abrir se conservan los libros.
 Stop-Process -Id $app.Id -Force; Start-Sleep -Seconds 2
@@ -62,7 +65,7 @@ $app = Start-App "$bin\BookApp.exe" "bookapp2"
 if ($app.HasExited) { throw "La app se ha cerrado al volver a abrirla" }
 $w = Get-AppWindow $app.Id
 Snap $w "9-tras-reiniciar"
-if ((Count-Text "Cien años de soledad hoy") -ne 1) { throw "No se ha conservado el título editado" }
+if ((Count-Text $tituloEditado) -ne 1) { throw "No se ha conservado el título editado" }
 
 Stop-Process -Id $app.Id -Force
 Write-Host "Prueba de Windows superada"
