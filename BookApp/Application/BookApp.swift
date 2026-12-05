@@ -6,26 +6,13 @@ struct BookApp: App {
     @State private var config: AppConfig
     @State private var bookViewModel: BookListViewModel
     @State private var selection: String? = "libros"
-#if Deseos
-    @State private var wishlist: WishlistPlugin
-#endif
-#if Progreso
-    @State private var progress: ProgressPlugin
-#endif
-
     /// Los plugins se crean y se registran una sola vez, al arrancar la app.
+    @State private var plugins = AppPlugins()
+
     init() {
         let config = AppConfig()
         _config = State(wrappedValue: config)
         _bookViewModel = State(wrappedValue: BookListViewModel(storageProvider: config.storageType.makeProvider()))
-#if Deseos
-        _wishlist = State(wrappedValue: WishlistPlugin())
-#endif
-#if Progreso
-        let progress = ProgressPlugin()
-        PluginRegistry.shared.register(progress)
-        _progress = State(wrappedValue: progress)
-#endif
     }
 
     var body: some Scene {
@@ -40,16 +27,13 @@ struct BookApp: App {
                 if config.enableWishlist {
                     WishlistView(addBook: { bookViewModel.addBook(title: $0, author: $1) })
                         .tabItem { Label("Deseos", systemImage: "heart") }
-                        .environment(wishlist)
                 }
 #endif
                 SettingsView()
                     .tabItem { Label("Ajustes", systemImage: "gearshape") }
             }
             .environment(config)
-#if Progreso
-            .environment(progress)
-#endif
+            .withPlugins(plugins)
             .onChange(of: config.storageType) { _, storageType in
                 bookViewModel = BookListViewModel(storageProvider: storageType.makeProvider())
             }
@@ -80,7 +64,6 @@ struct BookApp: App {
                 case "deseos":
                     if config.enableWishlist {
                         WishlistView(addBook: { bookViewModel.addBook(title: $0, author: $1) })
-                            .environment(wishlist)
                     } else {
                         Text("Activa la lista de deseos en Ajustes")
                     }
@@ -92,9 +75,7 @@ struct BookApp: App {
                 }
             }
             .environment(config)
-#if Progreso
-            .environment(progress)
-#endif
+            .withPlugins(plugins)
             .onChange(of: config.storageType) { _, storageType in
                 bookViewModel = BookListViewModel(storageProvider: storageType.makeProvider())
             }

@@ -16,7 +16,10 @@ struct SettingsView: View {
                 Toggle("F4: por definir", isOn: $config.enableF4)
                 Toggle("F5: por definir", isOn: $config.enableF5)
 #if Deseos
-                Toggle("Mostrar lista de deseos", isOn: $config.enableWishlist)
+                Toggle("O2: Mostrar lista de deseos", isOn: $config.enableWishlist)
+#endif
+#if Importar
+                Toggle("O8: Importar biblioteca", isOn: $config.enableImport)
 #endif
             }
 #if canImport(SwiftData)

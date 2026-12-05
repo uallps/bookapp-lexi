@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Compilar los productos del proyecto de Xcode
         run: |
-          for scheme in "BookApp" "BookApp Progreso" "BookApp Deseos"; do
+          for scheme in "BookApp" "BookApp Progreso" "BookApp Deseos" "BookApp Importar"; do
             xcodebuild -project BookApp.xcodeproj -scheme "$scheme" -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO
           done
 
@@ -26,11 +26,15 @@ jobs:
         run: |
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libgtk-4-dev libfontconfig-dev xvfb xdotool imagemagick fonts-dejavu
-      - name: Compilar todos los productos
+      - name: Compilar
+        run: swift build --product BookApp
+      - name: Compilar cada producto de la línea
         run: |
-          swift build --product BookApp
-          swift build --traits Progreso --product BookApp
-          swift build --traits Deseos --product BookApp
+          for trait in Deseos Importar Completa; do
+            swift build --product BookApp --traits "$trait"
+          done
+      - name: Pruebas de las características
+        run: swift test --traits Completa
       - name: Arrancar y probar la interfaz (producto base)
         run: bash .github/scripts/linux-ui.sh
       - name: Arrancar y probar la interfaz (trait Progreso)
@@ -63,8 +67,9 @@ jobs:
       - name: Compilar todos los productos
         run: |
           swift build --product BookApp
-          swift build --traits Progreso --product BookApp
-          swift build --traits Deseos --product BookApp
+          for trait in Deseos Importar Completa; do
+            swift build --product BookApp --traits "$trait"
+          done
       - name: Arrancar y probar la interfaz
         run: ./.github/scripts/windows-ui.ps1
       - uses: actions/upload-artifact@v4
