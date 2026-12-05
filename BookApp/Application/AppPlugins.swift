@@ -7,10 +7,16 @@ final class AppPlugins {
 #if Progreso
     let progress = ProgressPlugin()
 #endif
+#if Metas
+    let goals = GoalsPlugin()
+#endif
 
     init() {
 #if Progreso
         PluginRegistry.shared.register(progress)
+#endif
+#if Metas
+        PluginRegistry.shared.register(goals)
 #endif
     }
 }
@@ -21,6 +27,9 @@ extension View {
         self
 #if Progreso
             .environment(plugins.progress)
+#endif
+#if Metas
+            .environment(plugins.goals)
 #endif
     }
 }
