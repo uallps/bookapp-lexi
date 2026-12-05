@@ -7,6 +7,9 @@ final class AppPlugins {
 #if Progreso
     let progress = ProgressPlugin()
 #endif
+#if Deseos
+    let wishlist = WishlistPlugin()
+#endif
 
     init() {
 #if Progreso
@@ -21,6 +24,9 @@ extension View {
         self
 #if Progreso
             .environment(plugins.progress)
+#endif
+#if Deseos
+            .environment(plugins.wishlist)
 #endif
     }
 }

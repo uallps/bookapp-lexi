@@ -21,6 +21,11 @@ final class AppConfig {
     var enableF5: Bool {
         didSet { store(enableF5, forKey: "enableF5") }
     }
+#if Deseos
+    var enableWishlist: Bool {   // O2: Lista de deseos
+        didSet { store(enableWishlist, forKey: "enableWishlist") }
+    }
+#endif
     var enableImport: Bool {   // O8: Importar biblioteca
         didSet { store(enableImport, forKey: "enableImport") }
     }
@@ -38,6 +43,9 @@ final class AppConfig {
         enableF3 = defaults.object(forKey: "enableF3") as? Bool ?? false
         enableF4 = defaults.object(forKey: "enableF4") as? Bool ?? false
         enableF5 = defaults.object(forKey: "enableF5") as? Bool ?? false
+#if Deseos
+        enableWishlist = defaults.object(forKey: "enableWishlist") as? Bool ?? true
+#endif
         enableImport = defaults.object(forKey: "enableImport") as? Bool ?? false
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
     }

@@ -43,6 +43,13 @@ final class BookListViewModel {
         books.append(Book(title: "Libro de ejemplo", author: "Autor desconocido"))
     }
 
+    /// Añade un libro con los datos proporcionados (por ejemplo, desde Lista de deseos).
+    func addBook(title: String, author: String) {
+        let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanTitle.isEmpty else { return }
+        books.append(Book(title: cleanTitle, author: author.trimmingCharacters(in: .whitespacesAndNewlines)))
+    }
+
     /// Añade varios libros a la vez: una sola escritura en el almacenamiento
     /// (los `append` individuales dispararían un guardado por cada libro).
     func addBooks(_ books: [Book]) {

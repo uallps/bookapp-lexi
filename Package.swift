@@ -17,10 +17,12 @@ let package = Package(
     // En Xcode, el mismo papel lo cumple el target «BookApp Progreso».
     traits: [
         .trait(name: "Progreso", description: "Característica F1: progreso de lectura del libro"),
+        .trait(name: "Deseos", description: "Característica O2: lista de deseos"),
         .trait(name: "Importar", description: "Característica O8: importar la biblioteca desde CSV"),
         // Producto completo: todas las características de la línea a la vez.
         .trait(name: "Completa", description: "Todas las características", enabledTraits: [
             "Progreso",
+            "Deseos",
             "Importar",
         ]),
     ],
