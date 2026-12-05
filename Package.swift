@@ -17,6 +17,13 @@ let package = Package(
     traits: [
         .trait(name: "Progreso", description: "Característica F1: progreso de lectura del libro"),
         .trait(name: "Metas", description: "Característica O3: metas de lectura"),
+        .trait(name: "Importar", description: "Característica O8: importar la biblioteca desde CSV"),
+        // Producto completo: todas las características de la línea a la vez.
+        .trait(name: "Completa", description: "Todas las características", enabledTraits: [
+            "Progreso",
+            "Metas",
+            "Importar",
+        ]),
     ],
     dependencies: [
         .package(url: "https://github.com/uallps/SwiftOpenUI.git", branch: "uallps"),
@@ -40,6 +47,16 @@ let package = Package(
                 .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
                 .enableUpcomingFeature("InferIsolatedConformances"),
                 .enableUpcomingFeature("MemberImportVisibility"),
+            ]
+        ),
+        // Pruebas de la lógica de las características (sin vistas): `swift test --traits Completa`.
+        .testTarget(
+            name: "BookAppTests",
+            dependencies: ["BookApp"],
+            path: "Tests/BookAppTests",
+            swiftSettings: [
+                .swiftLanguageMode(.v5),
+                .defaultIsolation(MainActor.self),
             ]
         ),
     ]

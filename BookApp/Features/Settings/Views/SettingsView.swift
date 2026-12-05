@@ -19,7 +19,10 @@ struct SettingsView: View {
                 Toggle("F4: por definir", isOn: $config.enableF4)
                 Toggle("F5: por definir", isOn: $config.enableF5)
 #if Metas
-                Toggle("Mostrar meta de lectura", isOn: $config.enableGoals)
+                Toggle("O3: Mostrar meta de lectura", isOn: $config.enableGoals)
+#endif
+#if Importar
+                Toggle("O8: Importar biblioteca", isOn: $config.enableImport)
 #endif
             }
 #if Metas
