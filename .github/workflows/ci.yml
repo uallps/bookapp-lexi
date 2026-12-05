@@ -65,9 +65,11 @@ jobs:
       - name: Compilar todos los productos
         run: |
           swift build --product BookApp
-          for trait in Metas Importar Completa; do
-            swift build --product BookApp --traits "$trait"
-          done
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($trait in @("Metas", "Importar", "Completa")) {
+            swift build --product BookApp --traits $trait
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Arrancar y probar la interfaz
         run: ./.github/scripts/windows-ui.ps1
       - uses: actions/upload-artifact@v4
