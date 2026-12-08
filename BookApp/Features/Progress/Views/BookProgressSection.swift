@@ -14,6 +14,13 @@ struct BookProgressSection: View {
                     Button("-10 págs") { plugin.advance(bookID: bookID, by: -10) }
                     Button("+10 págs") { plugin.advance(bookID: bookID, by: 10) }
                 }
+                TextField("Total de páginas", text: Binding(
+                    get: {
+                        let total = plugin.progress(for: bookID)?.totalPages ?? 0
+                        return total > 0 ? String(total) : ""
+                    },
+                    set: { plugin.setTotalPages($0, for: bookID) }
+                ))
             } else {
                 Button("Registrar progreso (300 págs)") { plugin.start(bookID: bookID) }
             }

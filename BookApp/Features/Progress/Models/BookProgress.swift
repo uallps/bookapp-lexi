@@ -11,8 +11,10 @@ struct BookProgress: Identifiable, Codable {
     var id: UUID { bookID }
 
     /// Ejemplo: «Progreso: 120/300 págs. (40%)».
+    /// Sin un total válido no hay porcentaje: «Progreso: 120 págs.».
     var summary: String {
-        let percent = totalPages > 0 ? currentPage * 100 / totalPages : 0
+        guard totalPages > 0 else { return "Progreso: \(currentPage) págs." }
+        let percent = min(currentPage * 100 / totalPages, 100)
         return "Progreso: \(currentPage)/\(totalPages) págs. (\(percent)%)"
     }
 }

@@ -64,10 +64,12 @@ down; click 450 470; write "Alianza"
 down; click 450 504; write "2019"
 saved editions.json 9780306406157; saved editions.json Alianza; saved editions.json '"year":2019'
 saved progress.json '"currentPage":25'                                  # F1
-click 471 480; saved ratings.json '"stars":4'                           # F4
-click 480 408; write "Novela"; click 744 408                            # F3
+click 450 298; xdotool key --clearmodifiers ctrl+a; write "471"         # F1: total de páginas
+saved progress.json '"totalPages":471'
+click 471 514; saved ratings.json '"stars":4'                           # F4
+click 480 442; write "Novela"; click 744 442                            # F3
 saved categories.json "Novela"
-click 326 336; click 450 336; write "Releer el final"; shot 8-detalle   # F2
+click 326 370; click 450 370; write "Releer el final"; shot 8-detalle   # F2
 saved notes.json "Releer el final"
 down; shot 8b-detalle-final
 click 42 26; shot 9-lista-final
