@@ -750,7 +750,7 @@
 			defaultConfigurationName = Release;
 		};
 		B1C2D3392E9FF1BF0058A137 /* Build configuration list for PBXNativeTarget "BookApp FechasLectura" */ = {
-			isa = XCBuildConfigurationList;
+			isa = XCConfigurationList;
 			buildConfigurations = (
 				B1C2D33A2E9FF1BF0058A137 /* Debug */,
 				B1C2D33B2E9FF1BF0058A137 /* Release */,
