@@ -20,6 +20,9 @@ final class AppPlugins {
 #if Deseos
     let wishlist = WishlistPlugin()
 #endif
+#if FechasLectura
+    let readingDates = ReadingDatesPlugin()
+#endif
 
     init() {
 #if Progreso
@@ -33,6 +36,9 @@ final class AppPlugins {
 #endif
 #if Metas
         PluginRegistry.shared.register(goals)
+#endif
+#if FechasLectura
+        PluginRegistry.shared.register(readingDates)
 #endif
     }
 }
@@ -55,6 +61,9 @@ extension View {
 #endif
 #if Deseos
             .environment(plugins.wishlist)
+#endif
+#if FechasLectura
+            .environment(plugins.readingDates)
 #endif
     }
 }
