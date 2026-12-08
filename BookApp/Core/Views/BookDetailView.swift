@@ -23,6 +23,7 @@ struct BookDetailView<Extra: View>: View {
             }
             extra()
         }
+        .bookForm()
         .navigationTitle(book.title)
     }
 }

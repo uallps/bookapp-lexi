@@ -61,6 +61,7 @@ struct SettingsView: View {
             }
 #endif
         }
+        .bookForm()
         .navigationTitle("Ajustes")
         .fillsScreenOnWindows()
     }
