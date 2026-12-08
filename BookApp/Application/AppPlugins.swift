@@ -14,6 +14,9 @@ final class AppPlugins {
     /// O5 depende de F1: se crea con el plugin de progreso (por eso es `lazy`).
     lazy var sessions = SessionsPlugin(progress: progress)
 #endif
+#if Metas
+    let goals = GoalsPlugin()
+#endif
 
     init() {
 #if Progreso
@@ -24,6 +27,9 @@ final class AppPlugins {
 #endif
 #if Sesiones && Progreso
         PluginRegistry.shared.register(sessions)
+#endif
+#if Metas
+        PluginRegistry.shared.register(goals)
 #endif
     }
 }
@@ -40,6 +46,9 @@ extension View {
 #endif
 #if Sesiones && Progreso
             .environment(plugins.sessions)
+#endif
+#if Metas
+            .environment(plugins.goals)
 #endif
     }
 }

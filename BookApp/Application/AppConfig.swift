@@ -35,6 +35,11 @@ final class AppConfig {
     var enableSessions: Bool {   // O5: Sesiones de lectura (requiere F1)
         didSet { store(enableSessions, forKey: "enableSessions") }
     }
+#if Metas
+    var enableGoals: Bool {   // O3: Metas de lectura
+        didSet { store(enableGoals, forKey: "enableGoals") }
+    }
+#endif
     /// Dónde se guardan los libros. En UserDefaults se guarda su nombre ("JSON", "SwiftData").
     var storageType: StorageType {
         didSet { store(storageType.rawValue, forKey: "storageType") }
@@ -55,6 +60,9 @@ final class AppConfig {
         enableImport = defaults.object(forKey: "enableImport") as? Bool ?? false
         enableFavorites = defaults.object(forKey: "enableFavorites") as? Bool ?? false
         enableSessions = defaults.object(forKey: "enableSessions") as? Bool ?? false
+#if Metas
+        enableGoals = defaults.object(forKey: "enableGoals") as? Bool ?? false
+#endif
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
     }
 

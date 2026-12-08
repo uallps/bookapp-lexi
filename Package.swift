@@ -18,6 +18,7 @@ let package = Package(
     traits: [
         .trait(name: "Progreso", description: "Característica F1: progreso de lectura del libro"),
         .trait(name: "FechasLectura", description: "Característica O10: fechas de inicio y fin de lectura"),
+        .trait(name: "Metas", description: "Característica O3: metas de lectura"),
         .trait(name: "Importar", description: "Característica O8: importar la biblioteca desde CSV"),
         .trait(name: "Favoritos", description: "Característica O1: libros favoritos y filtro"),
         // O5 requiere F1: activar Sesiones activa también Progreso.
@@ -27,6 +28,7 @@ let package = Package(
         .trait(name: "Completa", description: "Todas las características", enabledTraits: [
             "Progreso",
             "FechasLectura",
+            "Metas",
             "Importar",
             "Favoritos",
             "Sesiones",
