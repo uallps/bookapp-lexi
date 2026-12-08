@@ -1,7 +1,7 @@
 name: CI
 
-# Compila BookApp en los tres sistemas. En Linux y Windows además la arranca,
-# pulsa los botones de la sesión (scripts en .github/scripts/) y guarda capturas.
+# Compila BookApp en los tres sistemas. También la arranca en los tres,
+# en Linux y Windows pulsa los botones (scripts en .github/scripts/) y guarda capturas.
 on:
   push:
   workflow_dispatch:
@@ -13,9 +13,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Compilar los productos del proyecto de Xcode
         run: |
-          for scheme in "BookApp" "BookApp Progreso" "BookApp Importar"; do
+          for scheme in "BookApp" "BookApp Progreso" "BookApp Importar" "BookApp Favoritos" "BookApp Sesiones" "BookApp FechasLectura" "BookApp Metas" "BookApp Deseos" "BookApp Exportar" "BookApp Busqueda" "BookApp Completa"; do
             xcodebuild -project BookApp.xcodeproj -scheme "$scheme" -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO
           done
+      - name: Arrancar el producto completo
+        run: bash .github/scripts/macos-ui.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-ui
+          path: shots
 
   linux:
     runs-on: ubuntu-latest
@@ -30,7 +37,7 @@ jobs:
         run: swift build --product BookApp
       - name: Compilar cada producto de la línea
         run: |
-          for trait in Importar Completa; do
+          for trait in Importar Favoritos Sesiones FechasLectura Metas Deseos Exportar Busqueda Completa; do
             swift build --product BookApp --traits "$trait"
           done
       - name: Pruebas de las características
@@ -39,6 +46,10 @@ jobs:
         run: bash .github/scripts/linux-ui.sh
       - name: Arrancar y probar la interfaz (trait Progreso)
         run: bash .github/scripts/linux-ui.sh Progreso
+      - name: Arrancar y probar la interfaz (trait Deseos)
+        run: bash .github/scripts/linux-ui.sh Deseos
+      - name: Usar todas las características a la vez (Completa)
+        run: bash .github/scripts/linux-ui-completa.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -62,10 +73,22 @@ jobs:
           path: .build
           key: windows-build-${{ hashFiles('Package.swift', 'Package.resolved') }}
           restore-keys: windows-build-
-      - name: Compilar
-        run: swift build --product BookApp
+      - name: Compilar todos los productos
+        run: |
+          swift build --product BookApp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($trait in @("Importar", "Favoritos", "Sesiones", "FechasLectura", "Metas", "Deseos", "Exportar", "Busqueda", "Completa")) {
+            swift build --product BookApp --traits $trait
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Arrancar y probar la interfaz
         run: ./.github/scripts/windows-ui.ps1
+      - name: Probar la interfaz de las características originales
+        run: ./.github/scripts/windows-ui-originales.ps1 Completa
+      - name: Usar todas las características a la vez (Completa)
+        run: ./.github/scripts/windows-ui-completa.ps1
+      - name: Probar la interfaz de la búsqueda (O6)
+        run: ./.github/scripts/windows-ui-busqueda.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

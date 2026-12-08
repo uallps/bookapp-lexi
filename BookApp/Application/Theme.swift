@@ -25,6 +25,15 @@ extension View {
     func bookCaption(color: Color = .secondary) -> some View {
         modifier(CaptionStyle(color: color))
     }
+
+    /// Formularios agrupados y con márgenes en Mac. SwiftOpenUI ya los dibuja así.
+    func bookForm() -> some View {
+#if os(macOS)
+        formStyle(.grouped)
+#else
+        self
+#endif
+    }
 }
 
 extension ReadingStatus {

@@ -4,10 +4,37 @@ struct BookListView: View {
     @State private var viewModel: BookListViewModel
     /// La configuración la crea la app y llega por el entorno: es la misma que edita Ajustes.
     @Environment(AppConfig.self) private var config
+#if Metas
+    @Environment(GoalsPlugin.self) private var goals
+#endif
 #if Progreso
     /// F1: el plugin de progreso llega por el entorno. Sus datos viven aparte del libro
     /// y de este ViewModel.
     @Environment(ProgressPlugin.self) private var progress
+#endif
+#if Favoritos
+    /// O1: favoritos y su filtro.
+    @Environment(FavoritesPlugin.self) private var favorites
+#endif
+#if Sesiones && Progreso
+    /// O5: sesiones de lectura (dependen de F1).
+    @Environment(SessionsPlugin.self) private var sessions
+#endif
+#if FechasLectura
+    /// O10: el plugin de fechas de lectura llega por el entorno.
+    @Environment(ReadingDatesPlugin.self) private var readingDates
+#endif
+#if Busqueda
+    /// O6: estado de pantalla para búsqueda y orden. No es DataPlugin: no persiste entre sesiones.
+    @State private var libraryQuery = LibraryQuery()
+#endif
+#if Exportar
+    /// O7: resultado de la última exportación.
+    @State private var exportMessage: String?
+#endif
+#if Importar
+    /// O8: resultado de la última importación.
+    @State private var importMessage: String?
 #endif
 
     /// Quien crea la lista decide dónde se guardan los libros.
@@ -15,13 +42,41 @@ struct BookListView: View {
         _viewModel = State(wrappedValue: BookListViewModel(storageProvider: storageProvider))
     }
 
+    init(viewModel: BookListViewModel) {
+        _viewModel = State(wrappedValue: viewModel)
+    }
+
     var body: some View {
         NavigationStack {
             List {
                 // Filas de las características (controles y resúmenes), antes de los libros.
+#if Metas
+                if config.enableGoals {
+                    GoalSummaryView(
+                        goal: goals.goal(),
+                        completedBooks: viewModel.books.filter { $0.status == .finished }.count
+                    )
+                }
+#endif
+#if Busqueda
+                if config.enableBusqueda {
+                    SearchBarView(query: libraryQuery)
+                }
+#endif
+#if Exportar
+                if config.enableExport {
+                    ExportButton(books: viewModel.books, message: $exportMessage)
+                }
+#endif
 #if Importar
                 if config.enableImport {
-                    ImportButton(existingBooks: viewModel.books, addBooks: viewModel.addBooks)
+                    ImportButton(existingBooks: viewModel.books, addBooks: viewModel.addBooks, message: $importMessage)
+                }
+#endif
+#if Favoritos
+                if config.enableFavorites {
+                    FavoritesFilterRow(plugin: favorites, favoriteCount: favorites.count(in: viewModel.books))
+                        .inlinedOnWindows()
                 }
 #endif
                 ForEach(visibleBooks) { book in
@@ -35,6 +90,7 @@ struct BookListView: View {
             }
             .navigationTitle("Libros")
         }
+        .fillsScreenOnWindows()
     }
 
     /// Una fila: enlace al detalle del libro, con menú contextual para borrarlo.
@@ -68,7 +124,18 @@ struct BookListView: View {
     /// Los libros que se muestran: los de la biblioteca que pasan todos los filtros activos.
     /// Los filtros se encadenan: un libro se ve solo si pasa cada uno de ellos.
     private var visibleBooks: [Book] {
-        let books = viewModel.books
+        var books = viewModel.books
+#if Favoritos
+        if config.enableFavorites {
+            books = books.filter(favorites.matches)
+        }
+#endif
+#if Busqueda
+        // O6: búsqueda y ordenación (filtro + orden)
+        if config.enableBusqueda {
+            books = libraryQuery.apply(to: books)
+        }
+#endif
         return books
     }
 
@@ -80,6 +147,11 @@ struct BookListView: View {
             info.append(summary)
         }
 #endif
+#if Favoritos
+        if config.enableFavorites, favorites.isFavorite(book.id) {
+            info.append("★ Favorito")
+        }
+#endif
         return info
     }
 
@@ -89,6 +161,26 @@ struct BookListView: View {
 #if Progreso
         if config.enableProgress {
             BookProgressSection(plugin: progress, bookID: book.id)
+                .inlinedOnWindows()
+        }
+#endif
+#if Favoritos
+        if config.enableFavorites {
+            BookFavoriteSection(plugin: favorites, bookID: book.id)
+                .inlinedOnWindows()
+        }
+#endif
+#if Sesiones && Progreso
+        // O5 requiere F1: con el progreso apagado, tampoco se ven las sesiones.
+        if config.enableSessions && config.enableProgress {
+            BookSessionsSection(plugin: sessions, bookID: book.id)
+                .inlinedOnWindows()
+        }
+#endif
+#if FechasLectura
+        if config.enableReadingDates {
+            BookDatesSection(plugin: readingDates, bookID: book.id)
+                .inlinedOnWindows()
         }
 #endif
     }

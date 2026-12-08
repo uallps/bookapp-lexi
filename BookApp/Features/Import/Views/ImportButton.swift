@@ -6,8 +6,8 @@ import SwiftUI
 struct ImportButton: View {
     let existingBooks: [Book]
     let addBooks: ([Book]) -> Void
-
-    @State private var message: String?
+    /// Lo guarda la lista, que es quien tiene el estado de la pantalla.
+    @Binding var message: String?
 
     var body: some View {
         VStack(alignment: .leading) {

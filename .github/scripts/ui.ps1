@@ -33,6 +33,8 @@ public static class Win {
         EnumWindows((h, p) => { uint owner; GetWindowThreadProcessId(h, out owner); if (owner == pid) list.Add(h); return true; }, IntPtr.Zero);
         return list;
     }
+    [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    public static bool Checked(IntPtr h) { return SendMessage(h, 0x00F0, IntPtr.Zero, IntPtr.Zero).ToInt64() == 1; }   // BM_GETCHECK
     public static string Cls(IntPtr h) { var s = new StringBuilder(256); GetClassName(h, s, 256); return s.ToString(); }
     public static string Text(IntPtr h) { var s = new StringBuilder(512); GetWindowText(h, s, 512); return s.ToString(); }
     public static void Click(int x, int y, bool right) {
@@ -67,6 +69,11 @@ function Get-Controls([IntPtr]$h) {
     }
 }
 
+function Normalize-Text([string]$text) {
+    $decomposed = $text.Normalize([System.Text.NormalizationForm]::FormD)
+    return [regex]::Replace($decomposed, '\p{M}', '')
+}
+
 function Save-Controls([IntPtr]$h, [string]$name) {
     New-Item -ItemType Directory -Force -Path shots | Out-Null
     Get-Controls $h | Format-Table -AutoSize | Out-String -Width 300 | Out-File "shots/$name.txt"
@@ -87,10 +94,21 @@ function Click-At([int]$x, [int]$y, [switch]$Right) { [Win]::Click($x, $y, $Righ
 # Clic en el centro del primer control visible cuyo texto sea $text (o termine
 # en " $text", como una etiqueta con icono).
 function Click-Text([IntPtr]$h, [string]$text, [switch]$Right) {
-    $c = Get-Controls $h | Where-Object { $_.Text -eq $text -or $_.Text -like "* $text" } | Select-Object -First 1
+    $expected = Normalize-Text $text
+    $c = Get-Controls $h | Where-Object {
+        $candidate = Normalize-Text $_.Text
+        $candidate -eq $expected -or $candidate -like "* $expected"
+    } | Select-Object -First 1
     if (-not $c) { Write-Host "no hay control con texto '$text'"; return $false }
     Click-At ($c.X + [int]($c.W / 2)) ($c.Y + [int]($c.H / 2)) -Right:$Right
     return $true
+}
+
+# Activa un ajuste (casilla) si está apagado. Las pruebas comparten los ajustes guardados.
+function Enable-Setting([IntPtr]$h, [string]$text) {
+    $box = [Win]::Children($h) | Where-Object { [Win]::IsWindowVisible($_) -and [Win]::Text($_) -eq $text } | Select-Object -First 1
+    if (-not $box) { throw "No está el ajuste '$text'" }
+    if (-not [Win]::Checked($box)) { Click-Text $h $text | Out-Null }
 }
 
 # Diagnóstico: ventanas de primer nivel de un proceso y errores recientes de aplicaciones.

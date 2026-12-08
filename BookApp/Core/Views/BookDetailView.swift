@@ -6,11 +6,12 @@ import SwiftUI
 /// el Core no sabe qué se le pone dentro.
 struct BookDetailView<Extra: View>: View {
     @Binding var book: Book
-    let extra: Extra
+    /// Se guarda la función, no su resultado: así se vuelve a evaluar cuando cambian los datos.
+    let extra: () -> Extra
 
-    init(book: Binding<Book>, @ViewBuilder extra: () -> Extra) {
+    init(book: Binding<Book>, @ViewBuilder extra: @escaping () -> Extra) {
         self._book = book
-        self.extra = extra()
+        self.extra = extra
     }
 
     var body: some View {
@@ -20,8 +21,9 @@ struct BookDetailView<Extra: View>: View {
             Button("Estado de lectura: \(book.status.rawValue)") {
                 book.status = book.status.next
             }
-            extra
+            extra()
         }
+        .bookForm()
         .navigationTitle(book.title)
     }
 }
