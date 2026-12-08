@@ -34,7 +34,7 @@ que reexporta SwiftOpenUI, así que `import SwiftUI` funciona sin cambiar el có
 | Con fechas de lectura (O10) | scheme `BookApp FechasLectura` | `swift run --traits FechasLectura BookApp` |
 | Con favoritos (O1) | scheme `BookApp Favoritos` | `swift run --traits Favoritos BookApp` |
 | Con sesiones de lectura (O5, requiere F1) | scheme `BookApp Sesiones` (`Sesiones Progreso`) | `swift run --traits Sesiones BookApp` |
-| Completa (todas) | — | `swift run --traits Completa BookApp` |
+| Completa (todas) | scheme `BookApp Completa` | `swift run --traits Completa BookApp` |
 
 El producto base no incluye esas características. Para ejecutarlas se elige el producto correspondiente en Xcode o se activa su trait al ejecutar Swift; cada trait puede combinarse con otros cuando el producto lo necesite.
 
