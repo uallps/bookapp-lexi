@@ -17,6 +17,10 @@ struct BookListView: View {
     /// O5: sesiones de lectura (dependen de F1).
     @Environment(SessionsPlugin.self) private var sessions
 #endif
+#if FechasLectura
+    /// O10: el plugin de fechas de lectura llega por el entorno.
+    @Environment(ReadingDatesPlugin.self) private var readingDates
+#endif
 
     /// Quien crea la lista decide dónde se guardan los libros.
     init(storageProvider: BookStorageProvider = JSONStorageProvider()) {
@@ -123,6 +127,11 @@ struct BookListView: View {
         // O5 requiere F1: con el progreso apagado, tampoco se ven las sesiones.
         if config.enableSessions && config.enableProgress {
             BookSessionsSection(plugin: sessions, bookID: book.id)
+        }
+#endif
+#if FechasLectura
+        if config.enableReadingDates {
+            BookDatesSection(plugin: readingDates, bookID: book.id)
         }
 #endif
     }
