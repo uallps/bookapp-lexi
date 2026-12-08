@@ -24,11 +24,11 @@ Las características empiezan apagadas: se encienden en **Ajustes**.
 | Característica | Trait | Base | Comun | Completa | Responsable |
 |---|---|:-:|:-:|:-:|---|
 | Biblioteca (Core): alta, edición, estado y borrado | siempre | ✓ | ✓ | ✓ | Equipo |
-| F1 Progreso de lectura | `Progreso` | | ✓ | ✓ | Por asignar |
-| F2 Notas y citas | `Notas` | | ✓ | ✓ | Por asignar |
-| F3 Categorías y filtro | `Categorias` | | ✓ | ✓ | Por asignar |
-| F4 Valoraciones y reseñas | `Valoraciones` | | ✓ | ✓ | Por asignar |
-| F5 Estadísticas por estado | `Estadisticas` | | ✓ | ✓ | Por asignar |
+| F1 Progreso de lectura | `Progreso` | | ✓ | ✓ | Víctor Ruz |
+| F2 Notas y citas | `Notas` | | ✓ | ✓ | Jorge Ramírez |
+| F3 Categorías y filtro | `Categorias` | | ✓ | ✓ | Cristóbal Cano |
+| F4 Valoraciones y reseñas | `Valoraciones` | | ✓ | ✓ | Javier Saiz |
+| F5 Estadísticas por estado | `Estadisticas` | | ✓ | ✓ | Víctor Aguilar |
 | O1 Favoritos | `Favoritos` | | | ✓ | Víctor Ruz |
 | O2 Lista de deseos | `Deseos` | | | ✓ | Víctor Aguilar |
 | O3 Metas de lectura | `Metas` | | | ✓ | Víctor Aguilar |
