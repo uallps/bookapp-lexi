@@ -26,6 +26,9 @@ final class AppConfig {
         didSet { store(enableReadingDates, forKey: "enableReadingDates") }
     }
 #endif
+    var enableImport: Bool {   // O8: Importar biblioteca
+        didSet { store(enableImport, forKey: "enableImport") }
+    }
     /// Dónde se guardan los libros. En UserDefaults se guarda su nombre ("JSON", "SwiftData").
     var storageType: StorageType {
         didSet { store(storageType.rawValue, forKey: "storageType") }
@@ -43,6 +46,7 @@ final class AppConfig {
 #if FechasLectura
         enableReadingDates = defaults.object(forKey: "enableReadingDates") as? Bool ?? false
 #endif
+        enableImport = defaults.object(forKey: "enableImport") as? Bool ?? false
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
     }
 
