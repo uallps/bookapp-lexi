@@ -13,6 +13,10 @@ function Assert-Visible([string]$pattern) {
     if (-not $c) { throw "No está «$pattern»" }
     if ($c.H -lt 12 -or $c.W -lt 8) { throw "«$pattern» no se ve: mide $($c.W)x$($c.H)" }
 }
+function Assert-Checked([string]$text) {
+    $box = [Win]::Children($w) | Where-Object { [Win]::IsWindowVisible($_) -and [Win]::Text($_) -eq $text } | Select-Object -First 1
+    if (-not $box -or -not [Win]::Checked($box)) { Snap $w "c-error-casilla"; throw "«$text» no está marcado" }
+}
 function Click-Sidebar([string]$text) {
     $c = Get-Controls $w | Where-Object { $_.Text -eq $text -or $_.Text -like "* $text" } | Sort-Object X | Select-Object -First 1
     if (-not $c) { throw "No está $text en la barra lateral" }
@@ -32,12 +36,24 @@ function Top-Of([string]$pattern) {
     (Get-Controls $w | Where-Object { $_.Text -like $pattern } | Select-Object -First 1).Y
 }
 
+# La altura de un texto cuando ya no se mueve: en una máquina lenta, el desplazamiento llega tarde.
+function Settled-Top([string]$pattern) {
+    $y = Top-Of $pattern
+    $same = 0
+    while ($same -lt 3) {
+        Start-Sleep -Milliseconds 250
+        $now = Top-Of $pattern
+        if ($now -eq $y) { $same++ } else { $same = 0; $y = $now }
+    }
+    $y
+}
+
 # Desplaza el detalle hasta que el texto quede dentro de la ventana, con sitio debajo para sus controles.
 # Al final del detalle ya no se puede bajar más: basta con que el texto se vea.
 function Show-Text([string]$pattern) {
     $previous = $null
     for ($i = 0; $i -lt 30; $i++) {
-        $y = Top-Of $pattern
+        $y = Settled-Top $pattern
         if ($y -eq $previous -and $y -ge 70 -and $y -lt 660) { return }
         $previous = $y
         if ($y -gt 520) { Scroll-At 560 400 1 } elseif ($y -lt 70) { Scroll-At 560 400 -1 } else { return }
@@ -104,6 +120,7 @@ Show-Text "Notas y citas"; Click-Field 0 (Top-Of "Notas y citas"); Send-Text "Re
 Snap $w "c-6c-nota-escrita"
 Show-Text "Favorito"
 if (-not (Click-Text $w "Favorito")) { throw "No está el interruptor Favorito" }
+Assert-Checked "Favorito"                                     # O1
 Show-Text "Préstamo"; Click-Field 0 (Top-Of "Préstamo"); Send-Text "Ana"
 Show-Text "Préstamo"; Click-Button 0 (Top-Of "Préstamo")      # O4: Prestar
 Assert-Visible "Prestado a Ana desde*"
