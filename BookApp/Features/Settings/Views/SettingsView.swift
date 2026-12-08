@@ -18,6 +18,9 @@ struct SettingsView: View {
 #if Importar
                 Toggle("O8: Importar biblioteca", isOn: $config.enableImport)
 #endif
+#if Favoritos
+                Toggle("O1: Favoritos", isOn: $config.enableFavorites)
+#endif
             }
 #if canImport(SwiftData)
             // Solo en Apple hay dónde elegir; en Linux y Windows los libros van siempre en JSON.

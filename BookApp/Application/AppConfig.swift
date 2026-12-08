@@ -24,6 +24,9 @@ final class AppConfig {
     var enableImport: Bool {   // O8: Importar biblioteca
         didSet { store(enableImport, forKey: "enableImport") }
     }
+    var enableFavorites: Bool {   // O1: Favoritos
+        didSet { store(enableFavorites, forKey: "enableFavorites") }
+    }
     /// Dónde se guardan los libros. En UserDefaults se guarda su nombre ("JSON", "SwiftData").
     var storageType: StorageType {
         didSet { store(storageType.rawValue, forKey: "storageType") }
@@ -39,6 +42,7 @@ final class AppConfig {
         enableF4 = defaults.object(forKey: "enableF4") as? Bool ?? false
         enableF5 = defaults.object(forKey: "enableF5") as? Bool ?? false
         enableImport = defaults.object(forKey: "enableImport") as? Bool ?? false
+        enableFavorites = defaults.object(forKey: "enableFavorites") as? Bool ?? false
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
     }
 

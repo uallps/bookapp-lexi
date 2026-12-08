@@ -18,10 +18,12 @@ let package = Package(
     traits: [
         .trait(name: "Progreso", description: "Característica F1: progreso de lectura del libro"),
         .trait(name: "Importar", description: "Característica O8: importar la biblioteca desde CSV"),
+        .trait(name: "Favoritos", description: "Característica O1: libros favoritos y filtro"),
         // Producto completo: todas las características de la línea a la vez.
         .trait(name: "Completa", description: "Todas las características", enabledTraits: [
             "Progreso",
             "Importar",
+            "Favoritos",
         ]),
     ],
     dependencies: [
