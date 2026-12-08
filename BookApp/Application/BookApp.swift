@@ -21,7 +21,7 @@ struct BookApp: App {
             TabView {
                 BookListView(viewModel: bookViewModel)
                     // Las pestañas conservan su estado: al cambiar de almacenamiento se rehace la lista.
-                    .id(config.storageType)
+                    .id(ObjectIdentifier(bookViewModel))
                     .tabItem { Label("Libros", systemImage: "books.vertical") }
 #if Deseos
                 if config.enableWishlist {
@@ -59,7 +59,7 @@ struct BookApp: App {
                 case "libros":
                     // La lista se crea al elegir Libros, con el almacenamiento elegido en Ajustes.
                     BookListView(viewModel: bookViewModel)
-                        .id(config.storageType)
+                        .id(ObjectIdentifier(bookViewModel))
 #if Deseos
                 case "deseos":
                     if config.enableWishlist {

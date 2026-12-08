@@ -38,7 +38,7 @@ que reexporta SwiftOpenUI, así que `import SwiftUI` funciona sin cambiar el có
 
 El producto base no incluye esas características. Para ejecutarlas se elige el producto correspondiente en Xcode o se activa su trait al ejecutar Swift; cada trait puede combinarse con otros cuando el producto lo necesite.
 
-O3 cuenta todos los libros con estado «Leído» para el año de la meta. Sin O10 (fechas de lectura), todavía no se puede limitar el recuento a los terminados durante ese año.
+O3 cuenta todos los libros con estado «Leído» para el año de la meta. De momento no usa las fechas de O10, así que no limita el recuento a los terminados durante ese año.
 
 ## Almacenamiento (desde la sesión 7)
 

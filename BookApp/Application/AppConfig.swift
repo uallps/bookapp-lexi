@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Feature flags en ejecución: qué características comunes (F1–F5) muestra la app y dónde guarda los libros.
+/// Feature flags en ejecución: qué características, comunes (F) y originales (O), muestra la app y dónde guarda los libros.
 /// Es configuración de la aplicación, no datos de los libros. Todas empiezan desactivadas y
 /// cada valor se guarda en UserDefaults al cambiar, así que se conserva al cerrar y volver a abrir.
 @Observable
@@ -78,7 +78,7 @@ final class AppConfig {
         enableGoals = defaults.object(forKey: "enableGoals") as? Bool ?? false
 #endif
 #if Deseos
-        enableWishlist = defaults.object(forKey: "enableWishlist") as? Bool ?? true
+        enableWishlist = defaults.object(forKey: "enableWishlist") as? Bool ?? false
 #endif
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
 #if Busqueda

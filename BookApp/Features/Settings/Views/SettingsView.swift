@@ -14,18 +14,22 @@ struct SettingsView: View {
 #if Progreso
                 Toggle("F1: Mostrar progreso de lectura", isOn: $config.enableProgress)
 #endif
-#if FechasLectura
-                Toggle("O10: Mostrar fechas de lectura", isOn: $config.enableReadingDates)
-#endif
                 Toggle("F2: por definir", isOn: $config.enableF2)
                 Toggle("F3: por definir", isOn: $config.enableF3)
                 Toggle("F4: por definir", isOn: $config.enableF4)
                 Toggle("F5: por definir", isOn: $config.enableF5)
+#if Favoritos
+                Toggle("O1: Favoritos", isOn: $config.enableFavorites)
+#endif
 #if Deseos
                 Toggle("O2: Mostrar lista de deseos", isOn: $config.enableWishlist)
 #endif
 #if Metas
                 Toggle("O3: Mostrar meta de lectura", isOn: $config.enableGoals)
+#endif
+#if Sesiones && Progreso
+                // Requiere F1: sin el progreso activado, las sesiones no se muestran.
+                Toggle("O5: Sesiones de lectura", isOn: $config.enableSessions)
 #endif
 #if Busqueda
                 Toggle("O6: Búsqueda y ordenación", isOn: $config.enableBusqueda)
@@ -36,16 +40,14 @@ struct SettingsView: View {
 #if Importar
                 Toggle("O8: Importar biblioteca", isOn: $config.enableImport)
 #endif
-#if Favoritos
-                Toggle("O1: Favoritos", isOn: $config.enableFavorites)
-#endif
-#if Sesiones && Progreso
-                // Requiere F1: sin el progreso activado, las sesiones no se muestran.
-                Toggle("O5: Sesiones de lectura", isOn: $config.enableSessions)
+#if FechasLectura
+                Toggle("O10: Mostrar fechas de lectura", isOn: $config.enableReadingDates)
 #endif
             }
 #if Metas
-            GoalSettingsSection(plugin: goals)
+            if config.enableGoals {
+                GoalSettingsSection(plugin: goals)
+            }
 #endif
 #if canImport(SwiftData)
             // Solo en Apple hay dónde elegir; en Linux y Windows los libros van siempre en JSON.
