@@ -1,7 +1,7 @@
 name: CI
 
-# Compila BookApp en los tres sistemas. En Linux y Windows además la arranca,
-# pulsa los botones de la sesión (scripts en .github/scripts/) y guarda capturas.
+# Compila BookApp en los tres sistemas. También la arranca en los tres,
+# en Linux y Windows pulsa los botones (scripts en .github/scripts/) y guarda capturas.
 on:
   push:
   workflow_dispatch:
@@ -16,6 +16,13 @@ jobs:
           for scheme in "BookApp" "BookApp Progreso" "BookApp Importar" "BookApp Favoritos" "BookApp Sesiones" "BookApp FechasLectura" "BookApp Metas" "BookApp Deseos" "BookApp Exportar" "BookApp Busqueda" "BookApp Completa"; do
             xcodebuild -project BookApp.xcodeproj -scheme "$scheme" -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO
           done
+      - name: Arrancar el producto completo
+        run: bash .github/scripts/macos-ui.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-ui
+          path: shots
 
   linux:
     runs-on: ubuntu-latest
@@ -41,6 +48,8 @@ jobs:
         run: bash .github/scripts/linux-ui.sh Progreso
       - name: Arrancar y probar la interfaz (trait Deseos)
         run: bash .github/scripts/linux-ui.sh Deseos
+      - name: Usar todas las características a la vez (Completa)
+        run: bash .github/scripts/linux-ui-completa.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
