@@ -33,6 +33,8 @@ public static class Win {
         EnumWindows((h, p) => { uint owner; GetWindowThreadProcessId(h, out owner); if (owner == pid) list.Add(h); return true; }, IntPtr.Zero);
         return list;
     }
+    [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    public static bool Checked(IntPtr h) { return SendMessage(h, 0x00F0, IntPtr.Zero, IntPtr.Zero).ToInt64() == 1; }   // BM_GETCHECK
     public static string Cls(IntPtr h) { var s = new StringBuilder(256); GetClassName(h, s, 256); return s.ToString(); }
     public static string Text(IntPtr h) { var s = new StringBuilder(512); GetWindowText(h, s, 512); return s.ToString(); }
     public static void Click(int x, int y, bool right) {
@@ -100,6 +102,13 @@ function Click-Text([IntPtr]$h, [string]$text, [switch]$Right) {
     if (-not $c) { Write-Host "no hay control con texto '$text'"; return $false }
     Click-At ($c.X + [int]($c.W / 2)) ($c.Y + [int]($c.H / 2)) -Right:$Right
     return $true
+}
+
+# Activa un ajuste (casilla) si está apagado. Las pruebas comparten los ajustes guardados.
+function Enable-Setting([IntPtr]$h, [string]$text) {
+    $box = [Win]::Children($h) | Where-Object { [Win]::IsWindowVisible($_) -and [Win]::Text($_) -eq $text } | Select-Object -First 1
+    if (-not $box) { throw "No está el ajuste '$text'" }
+    if (-not [Win]::Checked($box)) { Click-Text $h $text | Out-Null }
 }
 
 # Diagnóstico: ventanas de primer nivel de un proceso y errores recientes de aplicaciones.

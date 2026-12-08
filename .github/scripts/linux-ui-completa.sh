@@ -4,14 +4,17 @@
 # Borra los datos de BookApp de la carpeta Documentos antes de empezar.
 set -u
 OUT=shots/Completa
-DOCS=~/Documents
-mkdir -p "$OUT" "$DOCS" ~/.config
+mkdir -p "$OUT"
 export DISPLAY=:99 GDK_BACKEND=x11 GSK_RENDERER=cairo LANG=C.UTF-8 LC_ALL=C.UTF-8
 pgrep -x Xvfb >/dev/null || { Xvfb :99 -screen 0 1280x800x24 2>/dev/null & sleep 2; }
 
 swift build --product BookApp --traits Completa || exit 1
 BIN="$(swift build --product BookApp --traits Completa --show-bin-path)/BookApp"
 
+# En los contenedores de GitHub, HOME no es la carpeta del usuario, que es donde guarda la app.
+export HOME="$(getent passwd "$(id -u)" | cut -d: -f6)"
+DOCS=~/Documents
+mkdir -p "$DOCS" ~/.config
 rm -f "$DOCS"/{books,progress,favorites,sessions,goals,wishlist,reading-dates}.json "$DOCS"/books-{export,import}.csv
 {
   echo '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>'
@@ -47,7 +50,7 @@ click 331 204; shot 6-deseos; saved wishlist.json "Solaris"
 click 354 411; saved books.json "Solaris"                               # Pasar a la biblioteca
 
 click 77 74; shot 7-libros-con-deseo
-click 450 318                                                           # detalle del primer libro
+click 450 362                                                           # detalle del primer libro
 click 382 176; click 382 176                                            # Leído → Pendiente → Leyendo
 click 284 310                                                           # O1
 click 424 394; shot 8-detalle                                           # O5: +25

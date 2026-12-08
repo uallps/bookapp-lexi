@@ -56,11 +56,11 @@ if ((Count-Like "★ *") -ne 0) { throw "Con O1 apagada no debería verse el fil
 
 # Ajustes: activar las características.
 if (-not (Click-Sidebar "Ajustes")) { throw "No está Ajustes en la barra lateral" }
-if (-not (Click-Text $w "O1: Favoritos")) { throw "No está el ajuste de O1" }
+Enable-Setting $w "O1: Favoritos"
 if ($sessions) {
     # O5 requiere F1: se activan las dos.
-    if (-not (Click-Text $w "F1: Mostrar progreso de lectura")) { throw "No está el ajuste de F1" }
-    if (-not (Click-Text $w "O5: Sesiones de lectura")) { throw "No está el ajuste de O5" }
+    Enable-Setting $w "F1: Mostrar progreso de lectura"
+    Enable-Setting $w "O5: Sesiones de lectura"
 }
 Snap $w "o-1-ajustes"
 

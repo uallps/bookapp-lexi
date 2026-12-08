@@ -17,13 +17,17 @@ APP=$!
 sleep 10
 kill -0 $APP || { echo "La app se ha cerrado al arrancar"; cat shots/app.log; exit 1; }
 
-# Elige una opción de la barra lateral por teclado o clic, según la posición de la ventana.
-ui() { osascript -e 'tell application "System Events" to tell process "BookApp Completa"' -e "$1" -e 'end tell' || echo "sin permiso para: $1"; }
+alive() { kill -0 $APP || { echo "La app se ha cerrado"; cat shots/app.log; exit 1; }; }
+ui() { osascript -e 'tell application "System Events" to tell process "BookApp Completa"' -e "$1" -e 'end tell' >/dev/null; sleep 2; }
+shot() { alive; screencapture -x "shots/$1.png"; echo "captura: shots/$1.png"; }
+sidebar() { ui "select row $1 of outline 1 of scroll area 1 of group 1 of splitter group 1 of group 1 of window 1"; }
+
 ui 'set frontmost to true'
-ui 'set position of window 1 to {60, 60}'
-ui 'set size of window 1 to {1000, 680}'
-sleep 2
-screencapture -x shots/1-libros.png
-ui 'get entire contents of window 1' > shots/controles.txt 2>&1
-kill -0 $APP || { echo "La app se ha cerrado"; cat shots/app.log; exit 1; }
+ui 'set position of window 1 to {20, 40}'
+ui 'set size of window 1 to {900, 640}'
+shot 1-libros
+sidebar 2; shot 2-ajustes
+sidebar 3; shot 3-deseos
+sidebar 1; ui 'click at {260, 275}'; shot 4-detalle
 kill $APP
+echo "Prueba de Mac superada"

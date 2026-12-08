@@ -58,8 +58,8 @@ if ((Count-Text "Cien anos de soledad edicion") -ne 1) { throw "La lista no mues
 # Ajustes: activar F1 (Progreso) y O6 (Búsqueda y ordenación), y volver a Libros.
 if (-not (Click-Sidebar "Ajustes")) { throw "No esta Ajustes en la barra lateral" }
 Snap $w "b-6-ajustes"
-if (-not (Click-Text $w "F1: Mostrar progreso de lectura")) { throw "No esta el toggle de Progreso en Ajustes" }
-if (-not (Click-Text $w "O6: Busqueda y ordenacion")) { throw "No esta el toggle de Busqueda y ordenacion en Ajustes" }
+Enable-Setting $w "F1: Mostrar progreso de lectura"
+Enable-Setting $w "O6: Búsqueda y ordenación"
 Snap $w "b-7-caracteristicas-activadas"
 if (-not (Click-Sidebar "Libros")) { throw "No esta Libros en la barra lateral" }
 Snap $w "b-8-libros-con-progreso"
