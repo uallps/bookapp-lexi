@@ -759,7 +759,7 @@
 			defaultConfigurationName = Release;
 		};
 		A0D7E1392E9FF1BF0058A137 /* Build configuration list for PBXNativeTarget "BookApp Importar" */ = {
-			isa = XCBuildConfigurationList;
+			isa = XCConfigurationList;
 			buildConfigurations = (
 				A0D7E13A2E9FF1BF0058A137 /* Debug */,
 				A0D7E13B2E9FF1BF0058A137 /* Release */,
