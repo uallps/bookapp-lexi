@@ -27,6 +27,9 @@ struct SettingsView: View {
 #if Metas
                 Toggle("O3: Mostrar meta de lectura", isOn: $config.enableGoals)
 #endif
+#if Busqueda
+                Toggle("O6: Búsqueda y ordenación", isOn: $config.enableBusqueda)
+#endif
 #if Exportar
                 Toggle("O7: Exportar biblioteca", isOn: $config.enableExport)
 #endif

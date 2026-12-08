@@ -52,6 +52,11 @@ final class AppConfig {
     var storageType: StorageType {
         didSet { store(storageType.rawValue, forKey: "storageType") }
     }
+#if Busqueda
+    var enableBusqueda: Bool {   // O6: Búsqueda y ordenación
+        didSet { store(enableBusqueda, forKey: "enableBusqueda") }
+    }
+#endif
 
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -76,6 +81,9 @@ final class AppConfig {
         enableWishlist = defaults.object(forKey: "enableWishlist") as? Bool ?? true
 #endif
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
+#if Busqueda
+        enableBusqueda = defaults.object(forKey: "enableBusqueda") as? Bool ?? false
+#endif
     }
 
     private func store(_ value: Any, forKey key: String) {

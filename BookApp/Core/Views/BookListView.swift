@@ -24,6 +24,10 @@ struct BookListView: View {
     /// O10: el plugin de fechas de lectura llega por el entorno.
     @Environment(ReadingDatesPlugin.self) private var readingDates
 #endif
+#if Busqueda
+    /// O6: estado de pantalla para búsqueda y orden. No es DataPlugin: no persiste entre sesiones.
+    @State private var libraryQuery = LibraryQuery()
+#endif
 
     /// Quien crea la lista decide dónde se guardan los libros.
     init(storageProvider: BookStorageProvider = JSONStorageProvider()) {
@@ -44,6 +48,11 @@ struct BookListView: View {
                         goal: goals.goal(),
                         completedBooks: viewModel.books.filter { $0.status == .finished }.count
                     )
+                }
+#endif
+#if Busqueda
+                if config.enableBusqueda {
+                    SearchBarView(query: libraryQuery)
                 }
 #endif
 #if Exportar
@@ -109,6 +118,12 @@ struct BookListView: View {
 #if Favoritos
         if config.enableFavorites {
             books = books.filter(favorites.matches)
+        }
+#endif
+#if Busqueda
+        // O6: búsqueda y ordenación (filtro + orden)
+        if config.enableBusqueda {
+            books = libraryQuery.apply(to: books)
         }
 #endif
         return books
