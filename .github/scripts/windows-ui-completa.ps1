@@ -32,10 +32,14 @@ function Top-Of([string]$pattern) {
     (Get-Controls $w | Where-Object { $_.Text -like $pattern } | Select-Object -First 1).Y
 }
 
-# Desplaza el detalle hasta que el texto quede dentro de la ventana.
+# Desplaza el detalle hasta que el texto quede dentro de la ventana, con sitio debajo para sus controles.
+# Al final del detalle ya no se puede bajar más: basta con que el texto se vea.
 function Show-Text([string]$pattern) {
+    $previous = $null
     for ($i = 0; $i -lt 30; $i++) {
         $y = Top-Of $pattern
+        if ($y -eq $previous -and $y -ge 70 -and $y -lt 660) { return }
+        $previous = $y
         if ($y -gt 520) { Scroll-At 560 400 1 } elseif ($y -lt 70) { Scroll-At 560 400 -1 } else { return }
     }
     Snap $w "c-error-desplazamiento"
