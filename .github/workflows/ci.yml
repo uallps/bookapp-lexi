@@ -2,8 +2,10 @@ name: CI
 
 # Compila BookApp en los tres sistemas. También la arranca en los tres,
 # en Linux y Windows pulsa los botones (scripts en .github/scripts/) y guarda capturas.
+# Los paquetes y las versiones los hace productos.yml.
 on:
   push:
+    branches: ["**"]
   workflow_dispatch:
 
 jobs:
