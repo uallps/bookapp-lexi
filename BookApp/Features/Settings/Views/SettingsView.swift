@@ -24,7 +24,7 @@ struct SettingsView: View {
                 Toggle("F3: Categorías", isOn: $config.enableCategories)
 #endif
 #if Valoraciones
-                Toggle("F4: Valoraciones y reseñas", isOn: $config.enableRatings)
+                Toggle("F4: Valoraciones", isOn: $config.enableRatings)
 #endif
 #if Estadisticas
                 Toggle("F5: Estadísticas", isOn: $config.enableStatistics)

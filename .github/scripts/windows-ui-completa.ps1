@@ -54,7 +54,7 @@ $w = Get-AppWindow $app.Id
 
 Click-Sidebar "Ajustes"
 foreach ($setting in "F1: Mostrar progreso de lectura", "F2: Notas y citas", "F3: Categorías",
-    "F4: Valoraciones y reseñas", "F5: Estadísticas", "O1: Favoritos", "O2: Mostrar lista de deseos", "O3: Mostrar meta de lectura",
+    "F4: Valoraciones", "F5: Estadísticas", "O1: Favoritos", "O2: Mostrar lista de deseos", "O3: Mostrar meta de lectura",
     "O5: Sesiones de lectura", "O6: Búsqueda y ordenación", "O7: Exportar biblioteca", "O8: Importar biblioteca", "O10: Mostrar fechas de lectura") {
     Enable-Setting $w $setting
 }

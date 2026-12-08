@@ -33,6 +33,13 @@ extension View {
         formStyle(.grouped)
 #elseif os(iOS)
         self
+#elseif os(Windows)
+        // El ScrollView de Windows separa los elementos del Form y pierde sus márgenes: se los da el VStack.
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) { self }
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
 #else
         ScrollView { self }
 #endif

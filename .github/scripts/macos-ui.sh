@@ -24,6 +24,12 @@ alive() { kill -0 $APP || { echo "La app se ha cerrado"; cat shots/app.log; exit
 stop() { kill $APP; wait $APP 2>/dev/null || true; }
 ui() { osascript -e 'tell application "System Events" to tell process "BookApp Completa"' -e "$1" -e 'end tell' >/dev/null; sleep 2; }
 click() { ui "click at {$1, $2}"; }
+type_at() {   # Pone el foco en el campo de esa posición y escribe
+  ui "set field to (click at {$1, $2})
+set focused of field to true
+delay 1
+keystroke \"$3\""
+}
 shot() { alive; screencapture -x "shots/$1.png"; echo "captura: shots/$1.png"; }
 sidebar() { ui "select row $1 of outline 1 of scroll area 1 of group 1 of splitter group 1 of group 1 of window 1"; }
 saved() {   # La app puede guardar en Documentos o en su contenedor
@@ -40,7 +46,7 @@ stop
 
 # F1, O1, O5, O7 y O10.
 start Progress Favorites Sessions Export ReadingDates
-click 260 197; click 300 208; click 867 404; click 330 537      # detalle, Leyendo, Favorito, +25
+click 260 197; click 300 208; click 867 404; click 330 537      # primer libro: estado, Favorito, +25
 shot 5-detalle-originales
 saved reading-dates.json startedAt
 saved favorites.json bookID
@@ -55,12 +61,12 @@ start Notes Categories Ratings Statistics
 shot 7-libros-comunes
 click 260 215; shot 8-detalle-comunes
 click 351 504; shot 9-valorado                                  # 4 estrellas
-click 700 406; ui 'keystroke "Novela"'; click 850 406           # Crear categoría
+type_at 700 406 Novela; click 850 406                           # Crear categoría
 shot 10-categoria
-click 250 308; shot 11-nota                                     # Añadir nota
+click 250 308; type_at 700 308 Releer; shot 11-nota             # Añadir nota
 saved ratings.json stars
 saved categories.json Novela
-saved notes.json Nota
+saved notes.json Releer
 sidebar 2; sidebar 1; shot 12-libros-comunes
 stop
 echo "Prueba de Mac superada"
