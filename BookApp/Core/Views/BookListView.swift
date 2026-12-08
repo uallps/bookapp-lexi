@@ -46,6 +46,11 @@ struct BookListView: View {
                     )
                 }
 #endif
+#if Exportar
+                if config.enableExport {
+                    ExportButton(books: viewModel.books)
+                }
+#endif
 #if Importar
                 if config.enableImport {
                     ImportButton(existingBooks: viewModel.books, addBooks: viewModel.addBooks)

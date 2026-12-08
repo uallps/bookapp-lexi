@@ -27,6 +27,9 @@ struct SettingsView: View {
 #if Metas
                 Toggle("O3: Mostrar meta de lectura", isOn: $config.enableGoals)
 #endif
+#if Exportar
+                Toggle("O7: Exportar biblioteca", isOn: $config.enableExport)
+#endif
 #if Importar
                 Toggle("O8: Importar biblioteca", isOn: $config.enableImport)
 #endif

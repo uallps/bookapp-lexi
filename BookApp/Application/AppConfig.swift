@@ -26,6 +26,9 @@ final class AppConfig {
         didSet { store(enableReadingDates, forKey: "enableReadingDates") }
     }
 #endif
+    var enableExport: Bool {   // O7: Exportar biblioteca
+        didSet { store(enableExport, forKey: "enableExport") }
+    }
     var enableImport: Bool {   // O8: Importar biblioteca
         didSet { store(enableImport, forKey: "enableImport") }
     }
@@ -62,6 +65,7 @@ final class AppConfig {
 #if FechasLectura
         enableReadingDates = defaults.object(forKey: "enableReadingDates") as? Bool ?? false
 #endif
+        enableExport = defaults.object(forKey: "enableExport") as? Bool ?? false
         enableImport = defaults.object(forKey: "enableImport") as? Bool ?? false
         enableFavorites = defaults.object(forKey: "enableFavorites") as? Bool ?? false
         enableSessions = defaults.object(forKey: "enableSessions") as? Bool ?? false
