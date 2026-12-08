@@ -21,6 +21,9 @@ struct SettingsView: View {
                 Toggle("F3: por definir", isOn: $config.enableF3)
                 Toggle("F4: por definir", isOn: $config.enableF4)
                 Toggle("F5: por definir", isOn: $config.enableF5)
+#if Deseos
+                Toggle("O2: Mostrar lista de deseos", isOn: $config.enableWishlist)
+#endif
 #if Metas
                 Toggle("O3: Mostrar meta de lectura", isOn: $config.enableGoals)
 #endif

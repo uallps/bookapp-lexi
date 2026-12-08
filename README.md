@@ -26,11 +26,14 @@ que reexporta SwiftOpenUI, así que `import SwiftUI` funciona sin cambiar el có
 |---|---|---|
 | Base | scheme `BookApp` | `swift run BookApp` |
 | Con progreso (F1) | scheme `BookApp Progreso` (target con `Progreso` en *Active Compilation Conditions*) | `swift run --traits Progreso BookApp` |
+| Lista de deseos (O2) | scheme `BookApp Deseos` (target con `Deseos` en *Active Compilation Conditions*) | `swift run --traits Deseos BookApp` |
 | Metas de lectura (O3) | scheme `BookApp Metas` (target con `Metas` en *Active Compilation Conditions*) | `swift run --traits Metas BookApp` |
 | Con importar (O8) | scheme `BookApp Importar` | `swift run --traits Importar BookApp` |
 | Con favoritos (O1) | scheme `BookApp Favoritos` | `swift run --traits Favoritos BookApp` |
 | Con sesiones de lectura (O5, requiere F1) | scheme `BookApp Sesiones` (`Sesiones Progreso`) | `swift run --traits Sesiones BookApp` |
 | Completa (todas) | — | `swift run --traits Completa BookApp` |
+
+El producto base no incluye esas características. Para ejecutarlas se elige el producto correspondiente en Xcode o se activa su trait al ejecutar Swift; cada trait puede combinarse con otros cuando el producto lo necesite.
 
 O3 cuenta todos los libros con estado «Leído» para el año de la meta. Sin O10 (fechas de lectura), todavía no se puede limitar el recuento a los terminados durante ese año.
 

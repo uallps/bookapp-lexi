@@ -17,6 +17,9 @@ final class AppPlugins {
 #if Metas
     let goals = GoalsPlugin()
 #endif
+#if Deseos
+    let wishlist = WishlistPlugin()
+#endif
 
     init() {
 #if Progreso
@@ -49,6 +52,9 @@ extension View {
 #endif
 #if Metas
             .environment(plugins.goals)
+#endif
+#if Deseos
+            .environment(plugins.wishlist)
 #endif
     }
 }
