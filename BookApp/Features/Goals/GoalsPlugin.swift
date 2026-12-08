@@ -1,5 +1,5 @@
 #if Metas
-import Foundation
+import SwiftUI
 import Observation
 
 /// Mantiene una meta por año en goals.json. No depende de la biblioteca ni modifica Book.
@@ -11,11 +11,13 @@ final class GoalsPlugin: FeaturePlugin {
         didSet { save() }
     }
 
+    @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let fileURL: URL
 
-    init(filename: String = "goals.json") {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        fileURL = documents.appendingPathComponent(filename)
+    /// Por defecto guarda en goals.json; en pruebas se le pasa otro fichero.
+    init(config: AppConfig, fileURL: URL? = nil) {
+        self.config = config
+        self.fileURL = fileURL ?? JSONListStorage<ReadingGoal>(filename: "goals.json").fileURL
         load()
     }
 
@@ -49,6 +51,30 @@ final class GoalsPlugin: FeaturePlugin {
         } catch {
             print("No se han guardado las metas: \(error)")
         }
+    }
+}
+
+// MARK: - LibraryPlugin: las vistas que aporta
+
+extension GoalsPlugin: LibraryPlugin {
+    var isEnabled: Bool { config.enableGoals }
+
+    var libraryPlace: LibraryPlace { .summary }
+
+    func libraryView(for library: BookLibrary) -> some View {
+        GoalSummaryView(
+            goal: goal(),
+            completedBooks: library.books.filter { $0.status == .finished }.count
+        )
+    }
+
+    func settingsView() -> some View {
+        Toggle("O3: Mostrar meta de lectura", isOn: config.binding(\.enableGoals))
+    }
+
+    func settingsSection() -> (some View)? {
+        GoalSettingsSection(plugin: self)
+            .inlinedOnWindows()
     }
 }
 #endif

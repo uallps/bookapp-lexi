@@ -1,5 +1,5 @@
 #if Notas
-import Foundation
+import SwiftUI
 import Observation
 
 /// Plugin F2 (Notas y citas). Guarda las anotaciones de todos los libros en su propio fichero
@@ -13,11 +13,13 @@ final class NotesPlugin: DataPlugin {
         didSet { save() }
     }
 
+    @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storage: JSONListStorage<BookNote>
     @ObservationIgnored private var loaded = false
 
     /// Por defecto guarda en notes.json; en pruebas se le pasa otro fichero.
-    init(storage: JSONListStorage<BookNote>? = nil) {
+    init(config: AppConfig, storage: JSONListStorage<BookNote>? = nil) {
+        self.config = config
         self.storage = storage ?? JSONListStorage(filename: "notes.json")
         _Concurrency.Task { await loadNotes() }
     }
@@ -84,6 +86,25 @@ final class NotesPlugin: DataPlugin {
                 print("\(name): no se han guardado las notas: \(error)")
             }
         }
+    }
+}
+
+// MARK: - ViewPlugin: las vistas que aporta
+
+extension NotesPlugin: ViewPlugin {
+    var isEnabled: Bool { config.enableNotes }
+
+    func bookRowView(for book: Book) -> (some View)? {
+        summary(for: book.id).map { Text($0).bookCaption() }
+    }
+
+    func bookDetailView(for book: Book) -> (some View)? {
+        BookNotesSection(plugin: self, bookID: book.id)
+            .inlinedOnWindows()
+    }
+
+    func settingsView() -> some View {
+        Toggle("F2: Notas y citas", isOn: config.binding(\.enableNotes))
     }
 }
 #endif

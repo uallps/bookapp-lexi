@@ -1,5 +1,5 @@
 #if Valoraciones
-import Foundation
+import SwiftUI
 import Observation
 
 /// Plugin F4 (Valoraciones y reseñas). Guarda una valoración por libro en su propio fichero
@@ -13,11 +13,13 @@ final class RatingsPlugin: DataPlugin {
         didSet { save() }
     }
 
+    @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storage: JSONListStorage<BookRating>
     @ObservationIgnored private var loaded = false
 
     /// Por defecto guarda en ratings.json; en pruebas se le pasa otro fichero.
-    init(storage: JSONListStorage<BookRating>? = nil) {
+    init(config: AppConfig, storage: JSONListStorage<BookRating>? = nil) {
+        self.config = config
         self.storage = storage ?? JSONListStorage(filename: "ratings.json")
         _Concurrency.Task { await loadRatings() }
     }
@@ -78,6 +80,25 @@ final class RatingsPlugin: DataPlugin {
                 print("\(name): no se han guardado las valoraciones: \(error)")
             }
         }
+    }
+}
+
+// MARK: - ViewPlugin: las vistas que aporta
+
+extension RatingsPlugin: ViewPlugin {
+    var isEnabled: Bool { config.enableRatings }
+
+    func bookRowView(for book: Book) -> (some View)? {
+        rating(for: book.id).map { Text($0.starsText).bookCaption() }
+    }
+
+    func bookDetailView(for book: Book) -> (some View)? {
+        BookRatingSection(plugin: self, bookID: book.id)
+            .inlinedOnWindows()
+    }
+
+    func settingsView() -> some View {
+        Toggle("F4: Valoraciones", isOn: config.binding(\.enableRatings))
     }
 }
 #endif

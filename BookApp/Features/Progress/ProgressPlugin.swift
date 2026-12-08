@@ -1,5 +1,5 @@
 #if Progreso
-import Foundation
+import SwiftUI
 import Observation
 
 /// Plugin F1 (Progreso). Guarda el progreso de cada libro en su propio fichero y,
@@ -13,10 +13,12 @@ final class ProgressPlugin: DataPlugin {
         didSet { save() }
     }
 
+    @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storageProvider: ProgressStorageProvider
     @ObservationIgnored private var loaded = false
 
-    init(storageProvider: ProgressStorageProvider = JSONProgressStorageProvider()) {
+    init(config: AppConfig, storageProvider: ProgressStorageProvider = JSONProgressStorageProvider()) {
+        self.config = config
         self.storageProvider = storageProvider
         _Concurrency.Task { await loadProgress() }
     }
@@ -82,6 +84,25 @@ final class ProgressPlugin: DataPlugin {
                 print("No se ha guardado el progreso: \(error)")
             }
         }
+    }
+}
+
+// MARK: - ViewPlugin: las vistas que aporta
+
+extension ProgressPlugin: ViewPlugin {
+    var isEnabled: Bool { config.enableProgress }
+
+    func bookRowView(for book: Book) -> (some View)? {
+        progress(for: book.id).map { Text($0.summary).bookCaption() }
+    }
+
+    func bookDetailView(for book: Book) -> (some View)? {
+        BookProgressSection(plugin: self, bookID: book.id)
+            .inlinedOnWindows()
+    }
+
+    func settingsView() -> some View {
+        Toggle("F1: Mostrar progreso de lectura", isOn: config.binding(\.enableProgress))
     }
 }
 #endif

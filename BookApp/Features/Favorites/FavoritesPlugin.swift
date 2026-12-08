@@ -1,5 +1,5 @@
 #if Favoritos
-import Foundation
+import SwiftUI
 import Observation
 
 /// Plugin O1 (Favoritos). Guarda qué libros son favoritos en su propio fichero, filtra
@@ -16,11 +16,13 @@ final class FavoritesPlugin: DataPlugin {
     /// Mostrar solo los favoritos. Es estado de pantalla: no se guarda.
     var onlyFavorites = false
 
+    @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storage: JSONListStorage<FavoriteBook>
     @ObservationIgnored private var loaded = false
 
     /// Por defecto guarda en favorites.json; en pruebas se le pasa otro fichero.
-    init(storage: JSONListStorage<FavoriteBook>? = nil) {
+    init(config: AppConfig, storage: JSONListStorage<FavoriteBook>? = nil) {
+        self.config = config
         self.storage = storage ?? JSONListStorage(filename: "favorites.json")
         _Concurrency.Task { await loadFavorites() }
     }
@@ -84,6 +86,36 @@ final class FavoritesPlugin: DataPlugin {
                 print("\(name): no se han guardado los favoritos: \(error)")
             }
         }
+    }
+}
+
+// MARK: - LibraryPlugin: las vistas que aporta
+
+extension FavoritesPlugin: LibraryPlugin {
+    var isEnabled: Bool { config.enableFavorites }
+
+    func bookRowView(for book: Book) -> (some View)? {
+        isFavorite(book.id) ? Text("★ Favorito").bookCaption() : nil
+    }
+
+    func bookDetailView(for book: Book) -> (some View)? {
+        BookFavoriteSection(plugin: self, bookID: book.id)
+            .inlinedOnWindows()
+    }
+
+    var libraryPlace: LibraryPlace { .filters }
+
+    func libraryView(for library: BookLibrary) -> some View {
+        FavoritesFilterRow(plugin: self, favoriteCount: count(in: library.books))
+            .inlinedOnWindows()
+    }
+
+    func visibleBooks(_ books: [Book]) -> [Book] {
+        books.filter(matches)
+    }
+
+    func settingsView() -> some View {
+        Toggle("O1: Favoritos", isOn: config.binding(\.enableFavorites))
     }
 }
 #endif

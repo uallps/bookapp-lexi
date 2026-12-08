@@ -1,70 +1,134 @@
-# BookApp 2026
+# Lexi
 
-Ejemplo del profesor de la asignatura Líneas de Productos Software (UAL), curso 2026-27.
-Cada sesión tiene una etiqueta con el estado del código al terminarla (`sesion-3`, `sesion-4`, ...):
+Biblioteca personal con seguimiento de lectura, hecha como **línea de productos**: un mismo código da una app básica, una con las características comunes o una con todo.
+
+Proyecto del equipo **Beans&Toast** para Líneas de Productos Software (Universidad de Almería, curso 2026-27). Parte de [BookApp-2026](https://github.com/uallps/BookApp-2026), el ejemplo de la asignatura; por eso el código y los paquetes se llaman `BookApp`.
+
+[![CI](https://github.com/uallps/bookapp-lexi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/uallps/bookapp-lexi/actions/workflows/ci.yml)
+[![Productos](https://github.com/uallps/bookapp-lexi/actions/workflows/productos.yml/badge.svg?branch=main)](https://github.com/uallps/bookapp-lexi/actions/workflows/productos.yml)
+
+## Descargar
+
+Los paquetes de cada versión están en [Releases](https://github.com/uallps/bookapp-lexi/releases). Se llaman `BookApp-<producto>-<sistema>`.
+
+| Sistema | Cómo se abre |
+|---|---|
+| macOS 26 | Descomprimir y abrir la `.app`. No está firmada con cuenta de desarrollador: la primera vez, *Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente*. |
+| Windows | Descomprimir la carpeta entera y abrir `BookApp.exe`. Si SmartScreen avisa, *Más información → Ejecutar de todas formas*. |
+| Linux | `sudo apt install libgtk-4-1`, `tar xzf BookApp-Completa-Linux.tar.gz` y `./BookApp`. |
+
+Las características empiezan apagadas: se encienden en **Ajustes**.
+
+## Productos y características
+
+| Característica | Trait | Base | Comun | Completa | Responsable |
+|---|---|:-:|:-:|:-:|---|
+| Biblioteca (Core): alta, edición, estado y borrado | siempre | ✓ | ✓ | ✓ | Equipo |
+| F1 Progreso de lectura | `Progreso` | | ✓ | ✓ | Por asignar |
+| F2 Notas y citas | `Notas` | | ✓ | ✓ | Por asignar |
+| F3 Categorías y filtro | `Categorias` | | ✓ | ✓ | Por asignar |
+| F4 Valoraciones y reseñas | `Valoraciones` | | ✓ | ✓ | Por asignar |
+| F5 Estadísticas por estado | `Estadisticas` | | ✓ | ✓ | Por asignar |
+| O1 Favoritos | `Favoritos` | | | ✓ | Víctor Ruz |
+| O2 Lista de deseos | `Deseos` | | | ✓ | Víctor Aguilar |
+| O3 Metas de lectura | `Metas` | | | ✓ | Víctor Aguilar |
+| O4 Préstamos | `Prestamos` | | | ✓ | Cristóbal Cano |
+| O5 Sesiones de lectura y racha | `Sesiones` | | | ✓ | Víctor Ruz |
+| O6 Búsqueda y ordenación | `Busqueda` | | | ✓ | Javier Saiz |
+| O7 Exportar a CSV | `Exportar` | | | ✓ | Jorge Ramírez |
+| O8 Importar desde CSV | `Importar` | | | ✓ | Jorge Ramírez |
+| O9 Datos de edición (ISBN, editorial y año) | `Edicion` | | | ✓ | Javier Saiz |
+| O10 Fechas de lectura | `FechasLectura` | | | ✓ | Cristóbal Cano |
+
+Base, Comun y Completa son los productos que se publican. Además, cada característica tiene su propio trait y su target de Xcode, para probarla sola.
+
+![Modelo de características](docs/caracteristicas.png)
+
+- **Todas son opcionales.** El producto Base es solo el Core.
+- **O5 requiere F1:** cada sesión hace avanzar el progreso del libro, así que sin F1 no tendría qué actualizar. El trait `Sesiones` activa `Progreso`, y con el progreso apagado en Ajustes tampoco se ven las sesiones.
+- **F5 no requiere F1:** cuenta los libros por estado, que es un dato del Core.
+- **O3 no requiere O10:** cuenta todos los libros en estado «Leído», sin mirar en qué año se terminaron.
+- **Persistencia es un grupo alternativo:** los libros se guardan en JSON o en SwiftData, nunca en los dos.
+
+La variabilidad se decide en dos momentos: **al compilar**, con un trait de `Package.swift` o un target de Xcode (`#if Progreso`), y **al ejecutar**, con los interruptores de Ajustes (`AppConfig`).
+
+## Compilar y ejecutar
+
+El mismo código de `BookApp/` funciona en los tres sistemas. En Mac usa el SwiftUI de Apple. En Linux y Windows, `Package.swift` añade un módulo `SwiftUI` (carpeta `Compat/`) que reexporta [SwiftOpenUI](https://github.com/uallps/SwiftOpenUI), con GTK 4 o Win32.
+
+**macOS:** abrir `BookApp.xcodeproj`, elegir el scheme (`BookApp`, `BookApp Comun`, `BookApp Completa`…) y pulsar ▶.
+
+**Linux** (necesita `libgtk-4-dev` y `libfontconfig-dev`) **y Windows:**
 
 ```sh
-git clone https://github.com/uallps/BookApp-2026.git
-cd BookApp-2026
-git checkout sesion-3
+swift run BookApp                      # Base
+swift run --traits Comun BookApp       # F1 a F5
+swift run --traits Completa BookApp    # todo
+swift run --traits Favoritos,Notas BookApp   # una combinación propia
 ```
 
-El mismo código de la carpeta `BookApp/` funciona en los tres sistemas:
+## Pruebas
 
-| Sistema | Cómo se ejecuta | Interfaz |
-|---|---|---|
-| macOS | Abrir `BookApp.xcodeproj` en Xcode y pulsar ▶ | SwiftUI de Apple |
-| Linux | `swift run BookApp` (necesita `libgtk-4-dev` y `libfontconfig-dev`) | [SwiftOpenUI](https://github.com/uallps/SwiftOpenUI) con GTK 4 |
-| Windows | `swift run BookApp` | SwiftOpenUI con Win32 |
+```sh
+swift test                      # producto Base
+swift test --traits Completa    # todas
+```
 
-En Linux y Windows, `Package.swift` añade un módulo llamado `SwiftUI` (carpeta `Compat/`)
-que reexporta SwiftOpenUI, así que `import SwiftUI` funciona sin cambiar el código.
+En Xcode, `Cmd+U` con el scheme `BookApp` ejecuta las del producto Base. Las pruebas de cada característica van dentro de su `#if`, usan dobles (`TestDoubles.swift`) y no tocan los datos del usuario. Cada plugin de datos tiene una prueba de integración: al borrar un libro en el ViewModel, el plugin borra lo suyo.
 
-## Productos (desde la sesión 4)
+## Arquitectura
 
-| Producto | Xcode (Mac) | Linux y Windows |
-|---|---|---|
-| Base | scheme `BookApp` | `swift run BookApp` |
-| Con progreso (F1) | scheme `BookApp Progreso` (target con `Progreso` en *Active Compilation Conditions*) | `swift run --traits Progreso BookApp` |
-| Con notas y citas (F2) | scheme `BookApp Notas` | `swift run --traits Notas BookApp` |
-| Con categorías (F3) | scheme `BookApp Categorias` | `swift run --traits Categorias BookApp` |
-| Con valoraciones y reseñas (F4) | scheme `BookApp Valoraciones` | `swift run --traits Valoraciones BookApp` |
-| Con estadísticas (F5) | scheme `BookApp Estadisticas` | `swift run --traits Estadisticas BookApp` |
-| Común (F1–F5) | scheme `BookApp Comun` | `swift run --traits Comun BookApp` |
-| Lista de deseos (O2) | scheme `BookApp Deseos` (target con `Deseos` en *Active Compilation Conditions*) | `swift run --traits Deseos BookApp` |
-| Metas de lectura (O3) | scheme `BookApp Metas` (target con `Metas` en *Active Compilation Conditions*) | `swift run --traits Metas BookApp` |
-| Con préstamos (O4) | scheme `BookApp Prestamos` | `swift run --traits Prestamos BookApp` |
-| Con búsqueda y ordenación (O6) | scheme `BookApp Busqueda` | `swift run --traits Busqueda BookApp` |
-| Con exportar (O7) | scheme `BookApp Exportar` | `swift run --traits Exportar BookApp` |
-| Con importar (O8) | scheme `BookApp Importar` | `swift run --traits Importar BookApp` |
-| Con datos de edición (O9) | scheme `BookApp Edicion` | `swift run --traits Edicion BookApp` |
-| Con fechas de lectura (O10) | scheme `BookApp FechasLectura` | `swift run --traits FechasLectura BookApp` |
-| Con favoritos (O1) | scheme `BookApp Favoritos` | `swift run --traits Favoritos BookApp` |
-| Con sesiones de lectura (O5, requiere F1) | scheme `BookApp Sesiones` (`Sesiones Progreso`) | `swift run --traits Sesiones BookApp` |
-| Completa (todas) | scheme `BookApp Completa` | `swift run --traits Completa BookApp` |
+```
+BookApp/
+  Application/      arranque, AppConfig, AppPlugins y tema
+  Core/             modelo, ViewModel y vistas de la biblioteca (MVVM)
+  Features/         una carpeta por característica, con su plugin
+  Infrastructure/   almacenamiento y sistema de plugins
+Tests/BookAppTests/ pruebas
+docs/               diagramas (PlantUML) y capturas
+```
 
-El producto base no incluye esas características. Para ejecutarlas se elige el producto correspondiente en Xcode o se activa su trait al ejecutar Swift; cada trait puede combinarse con otros cuando el producto lo necesite.
+### Plugins
 
-O3 cuenta todos los libros con estado «Leído» para el año de la meta. De momento no usa las fechas de O10, así que no limita el recuento a los terminados durante ese año.
+![Diagrama de clases de los plugins](docs/plugins.png)
 
-## Almacenamiento (desde la sesión 7)
+Cada característica es un plugin. El Core pide al `PluginRegistry` lo que hay que mostrar y no nombra ninguno: solo `AppPlugins` los crea.
 
-Los libros se guardan detrás del protocolo `BookStorageProvider`, con dos alternativas (solo una activa):
+| Protocolo | Qué permite |
+|---|---|
+| `ViewPlugin` | Aportar vistas a la fila, al detalle y a Ajustes |
+| `LibraryPlugin` | Además, añadir una fila encima de los libros y filtrarlos u ordenarlos |
+| `ScreenPlugin` | Además, añadir una pantalla al menú |
+| `DataPlugin` | Enterarse de que se borra un libro, para borrar sus datos |
+| `StatusPlugin` | Enterarse de que un libro cambia de estado |
+
+Al apagar un plugin desaparecen sus vistas, pero sus datos y su interruptor se conservan. Arriba, con F1 y F4 encendidas; abajo, con F4 apagada:
+
+![Fila, detalle y Ajustes con dos plugins activos y con uno apagado](docs/plugins-capturas.png)
+
+**Para añadir una característica:**
+
+1. Su carpeta en `Features/`, con todo el código dentro de su `#if`, y un plugin que cumpla los protocolos que necesite.
+2. Su interruptor en `AppConfig` y su registro en `AppPlugins`.
+3. Su trait en `Package.swift` y su target en Xcode, y añadirla a Completa.
+4. Sus pruebas. Si guarda datos, también la de borrar un libro.
+
+### Almacenamiento
 
 | Alternativa | Dónde | Cómo se elige |
 |---|---|---|
 | JSON | `books.json` en la carpeta Documentos | Por defecto, en los tres sistemas |
 | SwiftData | `BookApp.store` en Application Support | Ajustes → Almacenamiento (solo macOS e iOS) |
 
-SwiftData solo existe en los sistemas de Apple: su código está dentro de `#if canImport(SwiftData)`,
-así que en Linux y Windows no se compila y la app guarda siempre en JSON.
+Las dos cumplen `BookStorageProvider`, que es lo único que conoce el ViewModel. Cada plugin guarda sus datos en su propio fichero JSON, unidos al libro por su `id`.
 
-## Plugins
+## Integración continua
 
-F1 (Progreso) es un plugin (`ProgressPlugin`) con sus propios datos y su propio fichero (`progress.json`).
-La app lo registra al arrancar en `PluginRegistry`; al borrar un libro, el registro avisa a los
-plugins de datos (`DataPlugin`) para que borren también lo suyo.
+| Workflow | Cuándo | Qué hace |
+|---|---|---|
+| `ci.yml` | En cada push a una rama | Compila todas las variantes, usa la app en los tres sistemas y guarda capturas |
+| `productos.yml` | En `main`, en cada pull request y en cada etiqueta `v*` | Prueba y empaqueta Base, Comun y Completa en los tres sistemas |
 
-F2 (Notas y citas), F3 (Categorías) y F4 (Valoraciones y reseñas) siguen el mismo patrón y guardan en
-`notes.json`, `categories.json` y `ratings.json`. F5 (Estadísticas) no es un plugin de datos: cuenta los
-libros del Core por estado, sin guardar nada ni depender de F1.
+- **Pull request:** un comentario con los paquetes, para probar el cambio sin compilar.
+- **Versión:** `git tag v1.1.0` y `git push origin v1.1.0` publican la release. Si falla un producto, no se publica.
+- **Discord:** avisa del resultado si el repositorio tiene el secreto `DISCORD_WEBHOOK`. Sin él, no envía nada.

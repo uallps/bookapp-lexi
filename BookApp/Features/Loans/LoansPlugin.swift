@@ -1,5 +1,5 @@
 #if Prestamos
-import Foundation
+import SwiftUI
 import Observation
 
 /// Plugin O4 (Préstamos). Guarda el último préstamo de cada libro en su propio fichero
@@ -16,11 +16,13 @@ final class LoansPlugin: DataPlugin {
     /// Lo escrito en «Prestado a» de cada libro. Es estado de pantalla: no se guarda.
     var newPerson: [UUID: String] = [:]
 
+    @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storage: JSONListStorage<Loan>
     @ObservationIgnored private var loaded = false
 
     /// Por defecto guarda en loans.json; en pruebas se le pasa otro fichero.
-    init(storage: JSONListStorage<Loan>? = nil) {
+    init(config: AppConfig, storage: JSONListStorage<Loan>? = nil) {
+        self.config = config
         self.storage = storage ?? JSONListStorage(filename: "loans.json")
         _Concurrency.Task { await loadLoans() }
     }
@@ -78,6 +80,25 @@ final class LoansPlugin: DataPlugin {
                 print("\(name): no se han guardado los préstamos: \(error)")
             }
         }
+    }
+}
+
+// MARK: - ViewPlugin: las vistas que aporta
+
+extension LoansPlugin: ViewPlugin {
+    var isEnabled: Bool { config.enableLoans }
+
+    func bookRowView(for book: Book) -> (some View)? {
+        activeLoan(for: book.id).map { Text($0.summary).bookCaption() }
+    }
+
+    func bookDetailView(for book: Book) -> (some View)? {
+        BookLoanSection(plugin: self, bookID: book.id)
+            .inlinedOnWindows()
+    }
+
+    func settingsView() -> some View {
+        Toggle("O4: Préstamos", isOn: config.binding(\.enableLoans))
     }
 }
 #endif

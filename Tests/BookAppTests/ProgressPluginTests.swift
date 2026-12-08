@@ -16,7 +16,7 @@ struct ProgressPluginTests {
     let book = Book(title: "Rayuela")
 
     private func makePlugin() async -> ProgressPlugin {
-        let plugin = ProgressPlugin(storageProvider: MemoryProgressStorage())
+        let plugin = ProgressPlugin(config: .forTests(), storageProvider: MemoryProgressStorage())
         await plugin.loadProgress()
         plugin.start(bookID: book.id)
         return plugin
@@ -48,10 +48,10 @@ struct ProgressPluginTests {
         #expect(plugin.progress(for: book.id)?.summary == "Progreso: 350 págs.")
     }
 
-    @Test("Al borrar un libro se borra su progreso")
+    @Test("Integración: al borrar un libro en la biblioteca se borra su progreso")
     func deleteBook() async {
         let plugin = await makePlugin()
-        plugin.willDeleteBook(book)
+        await makeLibrary([book], plugins: [plugin]).removeBook(id: book.id)
         #expect(plugin.items.isEmpty)
     }
 }

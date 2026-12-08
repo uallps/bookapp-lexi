@@ -11,6 +11,15 @@ let backend: Target.Dependency = .product(name: "BackendWin32", package: "SwiftO
 let backend: Target.Dependency? = nil
 #endif
 
+/// Ajustes de Swift de la app y de sus pruebas: los mismos que en el proyecto de Xcode.
+let swiftSettings: [SwiftSetting] = [
+    .swiftLanguageMode(.v5),
+    .defaultIsolation(MainActor.self),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+    .enableUpcomingFeature("InferIsolatedConformances"),
+    .enableUpcomingFeature("MemberImportVisibility"),
+]
+
 let package = Package(
     name: "BookApp",
     // Productos de la línea: cada trait activo es una variable de compilación (#if Progreso).
@@ -66,29 +75,19 @@ let package = Package(
             dependencies: [.product(name: "SwiftOpenUI", package: "SwiftOpenUI")] + [backend].compactMap { $0 },
             path: "Compat/SwiftUI"
         ),
-        // Mismos ajustes de Swift que el proyecto de Xcode.
         .executableTarget(
             name: "BookApp",
             dependencies: ["SwiftUI"],
             path: "BookApp",
             exclude: ["Assets.xcassets"],
-            swiftSettings: [
-                .swiftLanguageMode(.v5),
-                .defaultIsolation(MainActor.self),
-                .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-                .enableUpcomingFeature("InferIsolatedConformances"),
-                .enableUpcomingFeature("MemberImportVisibility"),
-            ]
+            swiftSettings: swiftSettings
         ),
-        // Pruebas de la lógica de las características (sin vistas): `swift test --traits Completa`.
+        // Las pruebas, de la misma carpeta que usa Xcode: `swift test` o, para un producto, `swift test --traits Completa`.
         .testTarget(
             name: "BookAppTests",
-            dependencies: ["BookApp"],
+            dependencies: ["BookApp", "SwiftUI"],
             path: "Tests/BookAppTests",
-            swiftSettings: [
-                .swiftLanguageMode(.v5),
-                .defaultIsolation(MainActor.self),
-            ]
+            swiftSettings: swiftSettings
         ),
     ]
 )

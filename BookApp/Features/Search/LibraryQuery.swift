@@ -4,7 +4,7 @@ import Observation
 
 /// Estado de pantalla para la búsqueda y el orden de la lista de libros.
 /// No es un DataPlugin: no se guarda en disco ni tiene datos que borrar al eliminar un libro.
-/// Se crea con @State en BookListView y vive mientras la vista está en memoria.
+/// Lo crea SearchPlugin y vive mientras la app está abierta.
 @Observable
 final class LibraryQuery {
     var text: String = ""

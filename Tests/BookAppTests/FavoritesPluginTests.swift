@@ -6,11 +6,10 @@ import Testing
 @MainActor
 @Suite("O1 · Favoritos")
 struct FavoritesPluginTests {
-    let fileURL = FileManager.default.temporaryDirectory
-        .appendingPathComponent("favorites-\(UUID().uuidString).json")
+    let fileURL = temporaryFile()
 
     private func makePlugin() async -> FavoritesPlugin {
-        let plugin = FavoritesPlugin(storage: JSONListStorage(fileURL: fileURL))
+        let plugin = FavoritesPlugin(config: .forTests(), storage: JSONListStorage(fileURL: fileURL))
         await plugin.loadFavorites()
         return plugin
     }
@@ -49,13 +48,13 @@ struct FavoritesPluginTests {
         #expect(plugin.count(in: [favorite, other]) == 1)
     }
 
-    @Test("Al borrar un libro se quita de favoritos")
+    @Test("Integración: al borrar un libro en la biblioteca se quita de favoritos")
     func deleteBook() async {
         let plugin = await makePlugin()
         let book = Book(title: "La Regenta")
         plugin.toggle(book.id)
 
-        plugin.willDeleteBook(book)
+        await makeLibrary([book], plugins: [plugin]).removeBook(id: book.id)
         #expect(!plugin.isFavorite(book.id))
     }
 

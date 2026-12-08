@@ -2,22 +2,33 @@ import Foundation
 import Observation
 
 @Observable
-final class BookListViewModel {
+final class BookListViewModel: BookLibrary {
     /// Cada cambio en la lista (estado, añadir, borrar o editar en el detalle) se guarda.
-    var books: [Book] = [
-        Book(title: "Don Quijote de la Mancha", author: "Miguel de Cervantes", status: .reading),
-        Book(title: "Cien años de soledad", author: "Gabriel García Márquez", status: .finished),
-        Book(title: "1984", author: "George Orwell")
-    ] {
+    var books = BookListViewModel.sampleBooks {
         didSet { save() }
     }
 
-    @ObservationIgnored private let storageProvider: BookStorageProvider
-    @ObservationIgnored private var loaded = false
+    /// Los libros de la primera vez que se abre la app. Su id es fijo: hasta el primer cambio no se guardan,
+    /// y con otro id al volver a abrir perderían lo que los plugins ya hayan guardado de ellos.
+    private static let sampleBooks = [
+        Book(id: UUID(uuidString: "00000000-0000-4000-8000-000000000001")!,
+             title: "Don Quijote de la Mancha", author: "Miguel de Cervantes", status: .reading),
+        Book(id: UUID(uuidString: "00000000-0000-4000-8000-000000000002")!,
+             title: "Cien años de soledad", author: "Gabriel García Márquez", status: .finished),
+        Book(id: UUID(uuidString: "00000000-0000-4000-8000-000000000003")!,
+             title: "1984", author: "George Orwell")
+    ]
 
-    /// Por defecto guarda en JSON; en pruebas se le pasa un MockStorageProvider.
-    init(storageProvider: BookStorageProvider = JSONStorageProvider()) {
+    @ObservationIgnored private let storageProvider: BookStorageProvider
+    @ObservationIgnored private let registry: PluginRegistry
+    @ObservationIgnored private var loaded = false
+    /// El último guardado en marcha. Las pruebas esperan a que termine.
+    @ObservationIgnored private(set) var lastSave: _Concurrency.Task<Void, Never>?
+
+    /// Por defecto guarda en JSON y avisa a los plugins de la app; las pruebas pasan los suyos.
+    init(storageProvider: BookStorageProvider = JSONStorageProvider(), registry: PluginRegistry = .shared) {
         self.storageProvider = storageProvider
+        self.registry = registry
         _Concurrency.Task { await loadBooks() }
     }
 
@@ -40,7 +51,7 @@ final class BookListViewModel {
         books[index].status = books[index].status.next
         let newStatus = books[index].status
         if oldStatus != newStatus {
-            PluginRegistry.shared.notifyStatusChanged(of: books[index], to: newStatus)
+            registry.notifyStatusChanged(of: books[index], to: newStatus)
         }
     }
 
@@ -66,9 +77,9 @@ final class BookListViewModel {
     /// antes y después, y el registro avisa a cada plugin de datos (observador).
     func removeBook(id: UUID) {
         guard let book = book(id: id) else { return }
-        PluginRegistry.shared.notifyBookWillBeDeleted(book)
+        registry.notifyBookWillBeDeleted(book)
         books.removeAll { $0.id == id }
-        PluginRegistry.shared.notifyBookDidDelete(id: id)
+        registry.notifyBookDidDelete(id: id)
     }
 
     /// El libro con ese id, si sigue en la lista.
@@ -87,14 +98,14 @@ final class BookListViewModel {
         let oldStatus = books[index].status
         books[index] = book
         if oldStatus != book.status {
-            PluginRegistry.shared.notifyStatusChanged(of: book, to: book.status)
+            registry.notifyStatusChanged(of: book, to: book.status)
         }
     }
 
     /// Guarda la lista completa. `_Concurrency.Task` es la tarea asíncrona de Swift.
     private func save() {
         let books = books
-        _Concurrency.Task {
+        lastSave = _Concurrency.Task {
             do {
                 try await storageProvider.saveBooks(books: books)
             } catch {

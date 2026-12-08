@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import Observation
 
 /// Feature flags en ejecución: qué características, comunes (F) y originales (O), muestra la app y dónde guarda los libros.
@@ -92,6 +92,14 @@ final class AppConfig {
 #if Busqueda
         enableBusqueda = defaults.object(forKey: "enableBusqueda") as? Bool ?? false
 #endif
+    }
+
+    /// Un enlace a un ajuste, para el interruptor de cada plugin.
+    func binding(_ setting: ReferenceWritableKeyPath<AppConfig, Bool>) -> Binding<Bool> {
+        Binding(
+            get: { self[keyPath: setting] },
+            set: { self[keyPath: setting] = $0 }
+        )
     }
 
     private func store(_ value: Any, forKey key: String) {

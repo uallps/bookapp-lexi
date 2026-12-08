@@ -1,5 +1,5 @@
 #if Sesiones && Progreso
-import Foundation
+import SwiftUI
 import Observation
 
 /// Plugin O5 (Sesiones de lectura). Registra las sesiones de cada libro en su propio fichero
@@ -15,12 +15,14 @@ final class SessionsPlugin: DataPlugin {
     }
 
     /// F1: las sesiones suman páginas a su progreso.
+    @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let progress: ProgressPlugin
     @ObservationIgnored private let storage: JSONListStorage<ReadingSession>
     @ObservationIgnored private var loaded = false
 
     /// Por defecto guarda en sessions.json; en pruebas se le pasa otro fichero.
-    init(progress: ProgressPlugin, storage: JSONListStorage<ReadingSession>? = nil) {
+    init(config: AppConfig, progress: ProgressPlugin, storage: JSONListStorage<ReadingSession>? = nil) {
+        self.config = config
         self.progress = progress
         self.storage = storage ?? JSONListStorage(filename: "sessions.json")
         _Concurrency.Task { await loadSessions() }
@@ -89,6 +91,22 @@ final class SessionsPlugin: DataPlugin {
                 print("\(name): no se han guardado las sesiones: \(error)")
             }
         }
+    }
+}
+
+// MARK: - ViewPlugin: las vistas que aporta
+
+extension SessionsPlugin: ViewPlugin {
+    /// O5 requiere F1: con el progreso apagado, tampoco se ven las sesiones.
+    var isEnabled: Bool { config.enableSessions && config.enableProgress }
+
+    func bookDetailView(for book: Book) -> (some View)? {
+        BookSessionsSection(plugin: self, bookID: book.id)
+            .inlinedOnWindows()
+    }
+
+    func settingsView() -> some View {
+        Toggle("O5: Sesiones de lectura", isOn: config.binding(\.enableSessions))
     }
 }
 #endif

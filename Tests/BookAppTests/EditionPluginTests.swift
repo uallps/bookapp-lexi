@@ -6,12 +6,11 @@ import Testing
 @MainActor
 @Suite("O9 · Datos de edición")
 struct EditionPluginTests {
-    let fileURL = FileManager.default.temporaryDirectory
-        .appendingPathComponent("editions-\(UUID().uuidString).json")
+    let fileURL = temporaryFile()
     let book = Book(title: "1984")
 
     private func makePlugin() async -> EditionPlugin {
-        let plugin = EditionPlugin(storage: JSONListStorage(fileURL: fileURL))
+        let plugin = EditionPlugin(config: .forTests(), storage: JSONListStorage(fileURL: fileURL))
         await plugin.loadEditions()
         return plugin
     }
@@ -71,14 +70,14 @@ struct EditionPluginTests {
         #expect(plugin.items.isEmpty)
     }
 
-    @Test("Al borrar un libro se borra su edición y no la de otros")
+    @Test("Integración: al borrar un libro en la biblioteca se borra su edición y no la de otros")
     func deleteBook() async {
         let plugin = await makePlugin()
         let other = UUID()
         plugin.update(EditionInfo(bookID: book.id, publisher: "Alianza"))
         plugin.update(EditionInfo(bookID: other, publisher: "Cátedra"))
 
-        plugin.willDeleteBook(book)
+        await makeLibrary([book], plugins: [plugin]).removeBook(id: book.id)
         #expect(plugin.items.map(\.bookID) == [other])
     }
 

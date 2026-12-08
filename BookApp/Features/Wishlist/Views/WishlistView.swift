@@ -2,7 +2,7 @@
 import SwiftUI
 
 struct WishlistView: View {
-    @Environment(WishlistPlugin.self) private var wishlist
+    let wishlist: WishlistPlugin
     let addBook: (String, String) -> Void
 
     @State private var title = ""

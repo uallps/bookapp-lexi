@@ -46,8 +46,9 @@ struct LibraryExporterTests {
     @Test("Exportar escribe el fichero y devuelve su ruta")
     func exportWritesFile() throws {
         let books = [Book(title: "Pedro Páramo", author: "Juan Rulfo", status: .finished)]
-        let url = try LibraryExporter.export(books)
-        defer { try? FileManager.default.removeItem(at: url) }
+        let folder = temporaryFile().deletingPathExtension()
+        let url = try LibraryExporter.export(books, to: folder)
+        defer { try? FileManager.default.removeItem(at: folder) }
 
         #expect(url.lastPathComponent == LibraryExporter.filename)
         let written = try String(contentsOf: url, encoding: .utf8)
