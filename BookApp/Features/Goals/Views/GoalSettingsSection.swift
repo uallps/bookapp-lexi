@@ -9,7 +9,7 @@ struct GoalSettingsSection: View {
     var body: some View {
         Section(header: Text("Meta de lectura")) {
             HStack {
-                Text("Objetivo para \(currentGoal.year): \(currentGoal.target) libros")
+                Text("Objetivo para \(String(currentGoal.year)): \(currentGoal.target) libros")
                 Spacer()
                 Button("−1") { plugin.setTarget(currentGoal.target - 1, for: currentGoal.year) }
                     .disabled(currentGoal.target == 0)
