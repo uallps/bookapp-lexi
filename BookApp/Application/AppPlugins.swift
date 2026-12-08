@@ -7,6 +7,15 @@ final class AppPlugins {
 #if Progreso
     let progress = ProgressPlugin()
 #endif
+#if Notas
+    let notes = NotesPlugin()
+#endif
+#if Categorias
+    let categories = CategoriesPlugin()
+#endif
+#if Valoraciones
+    let ratings = RatingsPlugin()
+#endif
 #if Favoritos
     let favorites = FavoritesPlugin()
 #endif
@@ -27,6 +36,15 @@ final class AppPlugins {
     init() {
 #if Progreso
         PluginRegistry.shared.register(progress)
+#endif
+#if Notas
+        PluginRegistry.shared.register(notes)
+#endif
+#if Categorias
+        PluginRegistry.shared.register(categories)
+#endif
+#if Valoraciones
+        PluginRegistry.shared.register(ratings)
 #endif
 #if Favoritos
         PluginRegistry.shared.register(favorites)
@@ -49,6 +67,15 @@ extension View {
         self
 #if Progreso
             .environment(plugins.progress)
+#endif
+#if Notas
+            .environment(plugins.notes)
+#endif
+#if Categorias
+            .environment(plugins.categories)
+#endif
+#if Valoraciones
+            .environment(plugins.ratings)
 #endif
 #if Favoritos
             .environment(plugins.favorites)

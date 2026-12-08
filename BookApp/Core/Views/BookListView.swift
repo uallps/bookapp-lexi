@@ -12,6 +12,18 @@ struct BookListView: View {
     /// y de este ViewModel.
     @Environment(ProgressPlugin.self) private var progress
 #endif
+#if Notas
+    /// F2: notas y citas de cada libro.
+    @Environment(NotesPlugin.self) private var notes
+#endif
+#if Categorias
+    /// F3: categorías y su filtro.
+    @Environment(CategoriesPlugin.self) private var categories
+#endif
+#if Valoraciones
+    /// F4: valoraciones y reseñas.
+    @Environment(RatingsPlugin.self) private var ratings
+#endif
 #if Favoritos
     /// O1: favoritos y su filtro.
     @Environment(FavoritesPlugin.self) private var favorites
@@ -50,6 +62,11 @@ struct BookListView: View {
         NavigationStack {
             List {
                 // Filas de las características (controles y resúmenes), antes de los libros.
+#if Estadisticas
+                if config.enableStatistics {
+                    StatisticsRow(statistics: LibraryStatistics(books: viewModel.books))
+                }
+#endif
 #if Metas
                 if config.enableGoals {
                     GoalSummaryView(
@@ -71,6 +88,12 @@ struct BookListView: View {
 #if Importar
                 if config.enableImport {
                     ImportButton(existingBooks: viewModel.books, addBooks: viewModel.addBooks, message: $importMessage)
+                }
+#endif
+#if Categorias
+                if config.enableCategories {
+                    CategoryFilterRow(plugin: categories)
+                        .inlinedOnWindows()
                 }
 #endif
 #if Favoritos
@@ -125,6 +148,11 @@ struct BookListView: View {
     /// Los filtros se encadenan: un libro se ve solo si pasa cada uno de ellos.
     private var visibleBooks: [Book] {
         var books = viewModel.books
+#if Categorias
+        if config.enableCategories {
+            books = books.filter(categories.matches)
+        }
+#endif
 #if Favoritos
         if config.enableFavorites {
             books = books.filter(favorites.matches)
@@ -147,6 +175,21 @@ struct BookListView: View {
             info.append(summary)
         }
 #endif
+#if Valoraciones
+        if config.enableRatings, let rating = ratings.rating(for: book.id) {
+            info.append(rating.starsText)
+        }
+#endif
+#if Categorias
+        if config.enableCategories, let summary = categories.summary(for: book.id) {
+            info.append(summary)
+        }
+#endif
+#if Notas
+        if config.enableNotes, let summary = notes.summary(for: book.id) {
+            info.append(summary)
+        }
+#endif
 #if Favoritos
         if config.enableFavorites, favorites.isFavorite(book.id) {
             info.append("★ Favorito")
@@ -161,6 +204,24 @@ struct BookListView: View {
 #if Progreso
         if config.enableProgress {
             BookProgressSection(plugin: progress, bookID: book.id)
+                .inlinedOnWindows()
+        }
+#endif
+#if Notas
+        if config.enableNotes {
+            BookNotesSection(plugin: notes, bookID: book.id)
+                .inlinedOnWindows()
+        }
+#endif
+#if Categorias
+        if config.enableCategories {
+            BookCategoriesSection(plugin: categories, bookID: book.id)
+                .inlinedOnWindows()
+        }
+#endif
+#if Valoraciones
+        if config.enableRatings {
+            BookRatingSection(plugin: ratings, bookID: book.id)
                 .inlinedOnWindows()
         }
 #endif

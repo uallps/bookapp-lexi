@@ -9,17 +9,17 @@ final class AppConfig {
     var enableProgress: Bool {   // F1: Progreso
         didSet { store(enableProgress, forKey: "enableProgress") }
     }
-    var enableF2: Bool {
-        didSet { store(enableF2, forKey: "enableF2") }
+    var enableNotes: Bool {   // F2: Notas y citas
+        didSet { store(enableNotes, forKey: "enableNotes") }
     }
-    var enableF3: Bool {
-        didSet { store(enableF3, forKey: "enableF3") }
+    var enableCategories: Bool {   // F3: Categorías
+        didSet { store(enableCategories, forKey: "enableCategories") }
     }
-    var enableF4: Bool {
-        didSet { store(enableF4, forKey: "enableF4") }
+    var enableRatings: Bool {   // F4: Valoraciones y reseñas
+        didSet { store(enableRatings, forKey: "enableRatings") }
     }
-    var enableF5: Bool {
-        didSet { store(enableF5, forKey: "enableF5") }
+    var enableStatistics: Bool {   // F5: Estadísticas
+        didSet { store(enableStatistics, forKey: "enableStatistics") }
     }
 #if FechasLectura
     var enableReadingDates: Bool {   // O10: Fechas de lectura
@@ -63,10 +63,10 @@ final class AppConfig {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         enableProgress = defaults.object(forKey: "enableProgress") as? Bool ?? false
-        enableF2 = defaults.object(forKey: "enableF2") as? Bool ?? false
-        enableF3 = defaults.object(forKey: "enableF3") as? Bool ?? false
-        enableF4 = defaults.object(forKey: "enableF4") as? Bool ?? false
-        enableF5 = defaults.object(forKey: "enableF5") as? Bool ?? false
+        enableNotes = defaults.object(forKey: "enableNotes") as? Bool ?? false
+        enableCategories = defaults.object(forKey: "enableCategories") as? Bool ?? false
+        enableRatings = defaults.object(forKey: "enableRatings") as? Bool ?? false
+        enableStatistics = defaults.object(forKey: "enableStatistics") as? Bool ?? false
 #if FechasLectura
         enableReadingDates = defaults.object(forKey: "enableReadingDates") as? Bool ?? false
 #endif
