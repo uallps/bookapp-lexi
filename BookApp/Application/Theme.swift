@@ -26,12 +26,22 @@ extension View {
         modifier(CaptionStyle(color: color))
     }
 
-    /// Formularios agrupados y con márgenes en Mac. SwiftOpenUI ya los dibuja así.
+    /// Formularios agrupados y con márgenes en Mac. SwiftOpenUI ya los dibuja así,
+    /// pero sin desplazamiento: se lo añade un ScrollView para que quepan todas las secciones.
     func bookForm() -> some View {
 #if os(macOS)
         formStyle(.grouped)
-#else
+#elseif os(iOS)
         self
+#elseif os(Windows)
+        // El ScrollView de Windows separa los elementos del Form y pierde sus márgenes: se los da el VStack.
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) { self }
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+#else
+        ScrollView { self }
 #endif
     }
 }

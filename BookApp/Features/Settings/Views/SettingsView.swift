@@ -3,6 +3,9 @@ import SwiftUI
 /// Pantalla de Ajustes: activa o desactiva las características en ejecución.
 struct SettingsView: View {
     @Environment(AppConfig.self) private var config
+#if Categorias
+    @Environment(CategoriesPlugin.self) private var categories
+#endif
 #if Metas
     @Environment(GoalsPlugin.self) private var goals
 #endif
@@ -14,10 +17,18 @@ struct SettingsView: View {
 #if Progreso
                 Toggle("F1: Mostrar progreso de lectura", isOn: $config.enableProgress)
 #endif
-                Toggle("F2: por definir", isOn: $config.enableF2)
-                Toggle("F3: por definir", isOn: $config.enableF3)
-                Toggle("F4: por definir", isOn: $config.enableF4)
-                Toggle("F5: por definir", isOn: $config.enableF5)
+#if Notas
+                Toggle("F2: Notas y citas", isOn: $config.enableNotes)
+#endif
+#if Categorias
+                Toggle("F3: Categorías", isOn: $config.enableCategories)
+#endif
+#if Valoraciones
+                Toggle("F4: Valoraciones", isOn: $config.enableRatings)
+#endif
+#if Estadisticas
+                Toggle("F5: Estadísticas", isOn: $config.enableStatistics)
+#endif
 #if Favoritos
                 Toggle("O1: Favoritos", isOn: $config.enableFavorites)
 #endif
@@ -26,6 +37,9 @@ struct SettingsView: View {
 #endif
 #if Metas
                 Toggle("O3: Mostrar meta de lectura", isOn: $config.enableGoals)
+#endif
+#if Prestamos
+                Toggle("O4: Préstamos", isOn: $config.enableLoans)
 #endif
 #if Sesiones && Progreso
                 // Requiere F1: sin el progreso activado, las sesiones no se muestran.
@@ -40,10 +54,23 @@ struct SettingsView: View {
 #if Importar
                 Toggle("O8: Importar biblioteca", isOn: $config.enableImport)
 #endif
+#if Edicion
+                Toggle("O9: Datos de edición", isOn: $config.enableEdition)
+#endif
 #if FechasLectura
                 Toggle("O10: Mostrar fechas de lectura", isOn: $config.enableReadingDates)
 #endif
+#if !(Progreso || Notas || Categorias || Valoraciones || Estadisticas || Favoritos || Deseos || Metas || Prestamos || Busqueda || Exportar || Importar || Edicion || FechasLectura)
+                Text("Este producto no incluye características opcionales")
+                    .bookCaption()
+#endif
             }
+#if Categorias
+            if config.enableCategories {
+                CategorySettingsSection(plugin: categories)
+                    .inlinedOnWindows()
+            }
+#endif
 #if Metas
             if config.enableGoals {
                 GoalSettingsSection(plugin: goals)

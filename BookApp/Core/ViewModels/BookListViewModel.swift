@@ -77,8 +77,13 @@ final class BookListViewModel {
     }
 
     /// Sustituye el libro que tiene el mismo id (lo usa el detalle al editar).
+    /// El título es obligatorio: si se deja vacío, el libro conserva el que tenía.
     func updateBook(_ book: Book) {
         guard let index = books.firstIndex(where: { $0.id == book.id }) else { return }
+        var book = book
+        if book.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            book.title = books[index].title
+        }
         let oldStatus = books[index].status
         books[index] = book
         if oldStatus != book.status {

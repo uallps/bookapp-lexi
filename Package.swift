@@ -17,22 +17,38 @@ let package = Package(
     // En Xcode, el mismo papel lo cumple el target «BookApp Progreso».
     traits: [
         .trait(name: "Progreso", description: "Característica F1: progreso de lectura del libro"),
+        .trait(name: "Notas", description: "Característica F2: notas y citas"),
+        .trait(name: "Categorias", description: "Característica F3: categorías y filtro"),
+        .trait(name: "Valoraciones", description: "Característica F4: valoraciones y reseñas"),
+        .trait(name: "Estadisticas", description: "Característica F5: estadísticas de la biblioteca"),
         .trait(name: "FechasLectura", description: "Característica O10: fechas de inicio y fin de lectura"),
         .trait(name: "Deseos", description: "Característica O2: lista de deseos"),
         .trait(name: "Metas", description: "Característica O3: metas de lectura"),
+        .trait(name: "Prestamos", description: "Característica O4: préstamos"),
         .trait(name: "Busqueda", description: "Característica O6: búsqueda y ordenación de libros"),
         .trait(name: "Exportar", description: "Característica O7: exportar la biblioteca a CSV"),
         .trait(name: "Importar", description: "Característica O8: importar la biblioteca desde CSV"),
+        .trait(name: "Edicion", description: "Característica O9: datos de edición (ISBN, editorial y año)"),
         .trait(name: "Favoritos", description: "Característica O1: libros favoritos y filtro"),
         // O5 requiere F1: activar Sesiones activa también Progreso.
         .trait(name: "Sesiones", description: "Característica O5: sesiones de lectura y racha (requiere F1)",
                enabledTraits: ["Progreso"]),
+        // Producto común: las cinco características comunes (F1–F5).
+        .trait(name: "Comun", description: "Características comunes F1 a F5", enabledTraits: [
+            "Progreso",
+            "Notas",
+            "Categorias",
+            "Valoraciones",
+            "Estadisticas",
+        ]),
         // Producto completo: todas las características de la línea a la vez.
         .trait(name: "Completa", description: "Todas las características", enabledTraits: [
-            "Progreso",
+            "Comun",
             "FechasLectura",
             "Deseos",
             "Metas",
+            "Prestamos",
+            "Edicion",
             "Busqueda",
             "Exportar",
             "Importar",

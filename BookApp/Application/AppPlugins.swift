@@ -7,6 +7,15 @@ final class AppPlugins {
 #if Progreso
     let progress = ProgressPlugin()
 #endif
+#if Notas
+    let notes = NotesPlugin()
+#endif
+#if Categorias
+    let categories = CategoriesPlugin()
+#endif
+#if Valoraciones
+    let ratings = RatingsPlugin()
+#endif
 #if Favoritos
     let favorites = FavoritesPlugin()
 #endif
@@ -23,10 +32,25 @@ final class AppPlugins {
 #if FechasLectura
     let readingDates = ReadingDatesPlugin()
 #endif
+#if Prestamos
+    let loans = LoansPlugin()
+#endif
+#if Edicion
+    let edition = EditionPlugin()
+#endif
 
     init() {
 #if Progreso
         PluginRegistry.shared.register(progress)
+#endif
+#if Notas
+        PluginRegistry.shared.register(notes)
+#endif
+#if Categorias
+        PluginRegistry.shared.register(categories)
+#endif
+#if Valoraciones
+        PluginRegistry.shared.register(ratings)
 #endif
 #if Favoritos
         PluginRegistry.shared.register(favorites)
@@ -40,6 +64,12 @@ final class AppPlugins {
 #if FechasLectura
         PluginRegistry.shared.register(readingDates)
 #endif
+#if Prestamos
+        PluginRegistry.shared.register(loans)
+#endif
+#if Edicion
+        PluginRegistry.shared.register(edition)
+#endif
     }
 }
 
@@ -49,6 +79,15 @@ extension View {
         self
 #if Progreso
             .environment(plugins.progress)
+#endif
+#if Notas
+            .environment(plugins.notes)
+#endif
+#if Categorias
+            .environment(plugins.categories)
+#endif
+#if Valoraciones
+            .environment(plugins.ratings)
 #endif
 #if Favoritos
             .environment(plugins.favorites)
@@ -64,6 +103,12 @@ extension View {
 #endif
 #if FechasLectura
             .environment(plugins.readingDates)
+#endif
+#if Prestamos
+            .environment(plugins.loans)
+#endif
+#if Edicion
+            .environment(plugins.edition)
 #endif
     }
 }

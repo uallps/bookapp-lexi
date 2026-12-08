@@ -54,7 +54,6 @@ if ((Count-Text $tituloEditado) -ne 1) { throw "La lista no muestra el título e
 # Ajustes y vuelta a Libros por la barra lateral.
 if (-not (Click-Sidebar "Ajustes")) { throw "No está Ajustes en la barra lateral" }
 Snap $w "6-ajustes"
-if (Click-Text $w "F2: por definir") { Snap $w "7-ajuste-cambiado" }
 if (-not (Click-Sidebar "Libros")) { throw "No está Libros en la barra lateral" }
 Snap $w "8-libros"
 if ((Count-Text $tituloEditado) -ne 1) { throw "Al volver a Libros no se ve la biblioteca" }

@@ -15,10 +15,10 @@ BIN="$(swift build --product BookApp --traits Completa --show-bin-path)/BookApp"
 export HOME="$(getent passwd "$(id -u)" | cut -d: -f6)"
 DOCS=~/Documents
 mkdir -p "$DOCS" ~/.config
-rm -f "$DOCS"/{books,progress,favorites,sessions,goals,wishlist,reading-dates}.json "$DOCS"/books-{export,import}.csv
+rm -f "$DOCS"/{books,progress,notes,categories,ratings,loans,editions,favorites,sessions,goals,wishlist,reading-dates}.json "$DOCS"/books-{export,import}.csv
 {
   echo '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>'
-  for flag in Progress Favorites Wishlist Goals Sessions Busqueda Export Import ReadingDates; do
+  for flag in Progress Notes Categories Ratings Statistics Loans Edition Favorites Wishlist Goals Sessions Busqueda Export Import ReadingDates; do
     echo "<key>enable$flag</key><true/>"
   done
   echo '</dict></plist>'
@@ -31,16 +31,17 @@ shot()  { alive; import -window root -crop 800x600+0+0 "$OUT/$1.png"; echo "capt
 click() { xdotool mousemove "$1" "$2" click 1; sleep 1.2; }
 write() { xdotool type --delay 60 "$1"; sleep 1; }
 saved() { grep -q -- "$2" "$DOCS/$1" || fail "$1 no contiene «$2»: $(cat "$DOCS/$1")"; }
+down()  { xdotool mousemove 500 400 click --repeat 10 --delay 40 5; sleep 1; }   # hasta el final del detalle
 
-start; shot 1-libros
-click 450 116; write "orwell"; shot 2-busqueda                          # O6
+start; shot 1-libros                                                    # F5: recuento arriba
+click 450 173; write "orwell"; shot 2-busqueda                          # O6
 xdotool key --clearmodifiers ctrl+a BackSpace; sleep 1
-click 723 116; shot 3-orden-autor
-click 316 173; saved books-export.csv "George Orwell"                   # O7
+click 723 173; shot 3-orden-autor
+click 316 230; saved books-export.csv "George Orwell"                   # O7
 { cat "$DOCS/books-export.csv"; echo ',"Yo, robot",Isaac Asimov,Pendiente'; } > "$DOCS/books-import.csv"
-click 316 239; shot 4-exportar-importar; saved books.json "Yo, robot"   # O8
+click 316 296; shot 4-exportar-importar; saved books.json "Yo, robot"   # O8
 
-click 77 106; click 748 473; shot 5-ajustes                             # O3: +1
+click 77 106; click 745 570; shot 5-ajustes                             # O3: +1
 saved goals.json '"target":13'
 
 click 77 138                                                            # O2
@@ -50,15 +51,29 @@ click 331 204; shot 6-deseos; saved wishlist.json "Solaris"
 click 354 411; saved books.json "Solaris"                               # Pasar a la biblioteca
 
 click 77 74; shot 7-libros-con-deseo
-click 450 362                                                           # detalle del primer libro
+click 450 475                                                           # detalle del primer libro
 click 382 176; click 382 176                                            # Leído → Pendiente → Leyendo
-click 284 310                                                           # O1
-click 424 394; shot 8-detalle                                           # O5: +25
 saved reading-dates.json startedAt                                      # O10
-saved favorites.json bookID
-saved sessions.json '"pages":25'
+# Las posiciones se cuentan con el detalle desplazado hasta el final. Cada cambio lo devuelve arriba.
+down; click 284 207; saved favorites.json bookID                        # O1
+down; click 450 275; write "Ana"; down; click 743 275                   # O4
+saved loans.json '"person":"Ana"'
+down; click 424 364; saved sessions.json '"pages":25'                   # O5: +25
+down; click 450 436; write "9780306406157"                              # O9
+down; click 450 470; write "Alianza"
+down; click 450 504; write "2019"
+saved editions.json 9780306406157; saved editions.json Alianza; saved editions.json '"year":2019'
 saved progress.json '"currentPage":25'                                  # F1
+click 450 298; xdotool key --clearmodifiers ctrl+a; write "471"         # F1: total de páginas
+saved progress.json '"totalPages":471'
+click 471 514; saved ratings.json '"stars":4'                           # F4
+click 480 442; write "Novela"; click 744 442                            # F3
+saved categories.json "Novela"
+click 326 370; click 450 370; write "Releer el final"; shot 8-detalle   # F2
+saved notes.json "Releer el final"
+down; shot 8b-detalle-final
 click 42 26; shot 9-lista-final
+click 340 362; shot 9b-filtro-categoria                                 # F3: solo «Novela»
 kill $APP; sleep 1
 
 start; shot 10-tras-reiniciar

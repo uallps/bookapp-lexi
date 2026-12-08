@@ -32,13 +32,34 @@ function Top-Of([string]$pattern) {
     (Get-Controls $w | Where-Object { $_.Text -like $pattern } | Select-Object -First 1).Y
 }
 
+# Desplaza el detalle hasta que el texto quede dentro de la ventana, con sitio debajo para sus controles.
+# Al final del detalle ya no se puede bajar más: basta con que el texto se vea.
+function Show-Text([string]$pattern) {
+    $previous = $null
+    for ($i = 0; $i -lt 30; $i++) {
+        $y = Top-Of $pattern
+        if ($y -eq $previous -and $y -ge 70 -and $y -lt 660) { return }
+        $previous = $y
+        if ($y -gt 520) { Scroll-At 560 400 1 } elseif ($y -lt 70) { Scroll-At 560 400 -1 } else { return }
+    }
+    Snap $w "c-error-desplazamiento"
+    throw "No se puede llegar a «$pattern» desplazando el detalle"
+}
+# Campo de texto por orden, de arriba abajo, a partir de $top.
+function Click-Field([int]$index, [int]$top) {
+    $fields = @(Get-Controls $w | Where-Object { $_.Class -eq "Edit" -and $_.Y -ge $top } | Sort-Object Y, X)
+    if ($fields.Count -le $index) { throw "Hay $($fields.Count) campos; falta el $index" }
+    Click-At ($fields[$index].X + 40) ($fields[$index].Y + [int]($fields[$index].H / 2))
+}
+
 $app = Start-App "$bin\BookApp.exe" "completa"
 if ($app.HasExited) { throw "La app se ha cerrado al arrancar" }
 $w = Get-AppWindow $app.Id
 
 Click-Sidebar "Ajustes"
-foreach ($setting in "F1: Mostrar progreso de lectura", "O1: Favoritos", "O2: Mostrar lista de deseos", "O3: Mostrar meta de lectura",
-    "O5: Sesiones de lectura", "O6: Búsqueda y ordenación", "O7: Exportar biblioteca", "O8: Importar biblioteca", "O10: Mostrar fechas de lectura") {
+foreach ($setting in "F1: Mostrar progreso de lectura", "F2: Notas y citas", "F3: Categorías",
+    "F4: Valoraciones", "F5: Estadísticas", "O1: Favoritos", "O2: Mostrar lista de deseos", "O3: Mostrar meta de lectura", "O4: Préstamos",
+    "O5: Sesiones de lectura", "O6: Búsqueda y ordenación", "O7: Exportar biblioteca", "O8: Importar biblioteca", "O9: Datos de edición", "O10: Mostrar fechas de lectura") {
     Enable-Setting $w $setting
 }
 Snap $w "c-1-ajustes"
@@ -60,7 +81,7 @@ Click-Sidebar "Libros"
 Snap $w "c-4-libros"
 $nav = Get-Controls $w | Where-Object { $_.Class -eq "SwiftUINavContainer" } | Select-Object -First 1
 if ($nav.W -lt 500 -or $nav.H -lt 500) { throw "La lista no ocupa la pantalla: $($nav.W)x$($nav.H)" }
-foreach ($text in "Meta *: 1/13 libros*", "★ 0", "Solaris", "1984") { Assert-Visible $text }
+foreach ($text in "Total", "Pendientes", "Leídos", "Meta *: 1/13 libros*", "★ 0", "Solaris", "1984") { Assert-Visible $text }
 $top = Top-Of "Meta *"
 Click-Button 1 $top; Assert-Visible "Exportados 4 libros*"    # O7 (el 0 es el orden)
 Copy-Item (Join-Path $docs "books-export.csv") (Join-Path $docs "books-import.csv")
@@ -69,16 +90,37 @@ Snap $w "c-5-exportar-importar"
 
 # Detalle: cada cambio se ve sin salir.
 if (-not (Click-Text $w "1984")) { throw "No está la fila 1984" }
-foreach ($text in "Progreso", "Favorito", "Racha: 0*", "Sin fechas*") { Assert-Visible $text }
+Snap $w "c-6-detalle"
+foreach ($text in "Progreso", "Notas y citas", "Categorías", "Valoración", "Favorito", "Préstamo", "Edición", "Racha: 0*", "Sin fechas*") { Assert-Visible $text }
 Click-Button 0 63                                             # Pendiente → Leyendo
 Assert-Visible "Empezado el*"
+Show-Text "Valoración"; Click-Button 3 (Top-Of "Valoración")  # F4: 4 estrellas
+Show-Text "Categorías"; Click-Field 0 (Top-Of "Categorías"); Send-Text "Novela"
+Snap $w "c-6b-categoria-escrita"
+Show-Text "Categorías"; Click-Button 0 (Top-Of "Categorías")  # F3: Crear
+Assert-Visible "Novela"
+Show-Text "Notas y citas"; Click-Button 0 (Top-Of "Notas y citas")   # F2: Añadir nota
+Show-Text "Notas y citas"; Click-Field 0 (Top-Of "Notas y citas"); Send-Text "Releer el final"
+Snap $w "c-6c-nota-escrita"
+Show-Text "Favorito"
 if (-not (Click-Text $w "Favorito")) { throw "No está el interruptor Favorito" }
-Click-Button 1 (Top-Of "Racha:*")                             # O5: +25
-Snap $w "c-6-detalle"
-foreach ($text in "Progreso: 25/300*", "Favorito", "Racha: 1 día · 25 págs*", "Última sesión:*", "Empezado el*") { Assert-Visible $text }
+Show-Text "Préstamo"; Click-Field 0 (Top-Of "Préstamo"); Send-Text "Ana"
+Show-Text "Préstamo"; Click-Button 0 (Top-Of "Préstamo")      # O4: Prestar
+Assert-Visible "Prestado a Ana desde*"
+Show-Text "Edición"; Click-Field 0 (Top-Of "Edición"); Send-Text "978030640615"
+Assert-Visible "ISBN no válido"                               # O9: falta el dígito de control
+Show-Text "ISBN no válido"; Snap $w "c-6e-isbn-no-valido"
+Show-Text "Edición"; Click-Field 0 (Top-Of "Edición"); Send-Text "{END}7"
+if (Get-Controls $w | Where-Object { $_.Text -eq "ISBN no válido" }) { throw "El ISBN correcto se da por no válido" }
+Show-Text "Edición"; Click-Field 1 (Top-Of "Edición"); Send-Text "Alianza"
+Show-Text "Edición"; Click-Field 2 (Top-Of "Edición"); Send-Text "2019"
+Show-Text "Edición"; Snap $w "c-6f-edicion"
+Show-Text "Racha:*"; Click-Button 1 (Top-Of "Racha:*")        # O5: +25
+Show-Text "Racha:*"; Snap $w "c-6d-detalle-final"
+foreach ($text in "Progreso: 25/300*", "Releer el final", "Novela", "Favorito", "Racha: 1 día · 25 págs*", "Última sesión:*", "Empezado el*") { Assert-Visible $text }
 if (-not (Click-Text $w "← Back")) { throw "No hay botón para volver" }
 Snap $w "c-7-lista-final"
-foreach ($text in "★ 1", "★ Favorito", "Progreso: 25/300*") { Assert-Visible $text }
+foreach ($text in "★ 1", "★ Favorito", "Progreso: 25/300*", "★★★★☆", "Categoría: Novela", "1 nota", "Prestado a Ana", "Alianza (2019)") { Assert-Visible $text }
 
 Stop-Process -Id $app.Id -Force
 Write-Host "Prueba de Windows de Completa superada"

@@ -43,11 +43,22 @@ final class ProgressPlugin: DataPlugin {
         items.append(BookProgress(bookID: bookID, totalPages: totalPages, currentPage: 0))
     }
 
-    /// Suma (o resta) páginas, sin salirse de 0...totalPages.
+    /// El total se escribe como texto: vacío es «sin total» (0) y lo que no es un número se ignora.
+    /// No cambia la página actual, para no perderla mientras se escribe.
+    func setTotalPages(_ text: String, for bookID: UUID) {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let total = text.isEmpty ? 0 : Int(text), (0...100_000).contains(total),
+              let index = items.firstIndex(where: { $0.bookID == bookID }),
+              items[index].totalPages != total else { return }
+        items[index].totalPages = total
+    }
+
+    /// Suma (o resta) páginas, sin salirse de 0...totalPages. Sin total no hay máximo.
     func advance(bookID: UUID, by pages: Int) {
         guard let index = items.firstIndex(where: { $0.bookID == bookID }) else { return }
         let page = items[index].currentPage + pages
-        items[index].currentPage = min(max(page, 0), items[index].totalPages)
+        let total = items[index].totalPages
+        items[index].currentPage = min(max(page, 0), total > 0 ? total : .max)
     }
 
     // MARK: - DataPlugin: el registro nos avisa al borrar un libro

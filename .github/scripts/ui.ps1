@@ -91,6 +91,14 @@ function Save-Screenshot([string]$name) {
 
 function Click-At([int]$x, [int]$y, [switch]$Right) { [Win]::Click($x, $y, $Right.IsPresent); Start-Sleep -Milliseconds 1500 }
 
+# Gira la rueda del ratón sobre el punto indicado (positivo: hacia abajo).
+function Scroll-At([int]$x, [int]$y, [int]$notches) {
+    [Win]::SetCursorPos($x, $y) | Out-Null
+    $direction = if ($notches -gt 0) { [uint32]4294967176 } else { [uint32]120 }   # -120 o 120
+    for ($i = 0; $i -lt [math]::Abs($notches); $i++) { [Win]::mouse_event(0x0800, 0, 0, $direction, [IntPtr]::Zero); Start-Sleep -Milliseconds 80 }
+    Start-Sleep -Milliseconds 600
+}
+
 # Clic en el centro del primer control visible cuyo texto sea $text (o termine
 # en " $text", como una etiqueta con icono).
 function Click-Text([IntPtr]$h, [string]$text, [switch]$Right) {

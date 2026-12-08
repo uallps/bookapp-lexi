@@ -12,6 +12,18 @@ struct BookListView: View {
     /// y de este ViewModel.
     @Environment(ProgressPlugin.self) private var progress
 #endif
+#if Notas
+    /// F2: notas y citas de cada libro.
+    @Environment(NotesPlugin.self) private var notes
+#endif
+#if Categorias
+    /// F3: categorías y su filtro.
+    @Environment(CategoriesPlugin.self) private var categories
+#endif
+#if Valoraciones
+    /// F4: valoraciones y reseñas.
+    @Environment(RatingsPlugin.self) private var ratings
+#endif
 #if Favoritos
     /// O1: favoritos y su filtro.
     @Environment(FavoritesPlugin.self) private var favorites
@@ -19,6 +31,14 @@ struct BookListView: View {
 #if Sesiones && Progreso
     /// O5: sesiones de lectura (dependen de F1).
     @Environment(SessionsPlugin.self) private var sessions
+#endif
+#if Prestamos
+    /// O4: préstamos.
+    @Environment(LoansPlugin.self) private var loans
+#endif
+#if Edicion
+    /// O9: ISBN, editorial y año.
+    @Environment(EditionPlugin.self) private var edition
 #endif
 #if FechasLectura
     /// O10: el plugin de fechas de lectura llega por el entorno.
@@ -50,6 +70,11 @@ struct BookListView: View {
         NavigationStack {
             List {
                 // Filas de las características (controles y resúmenes), antes de los libros.
+#if Estadisticas
+                if config.enableStatistics {
+                    StatisticsRow(statistics: LibraryStatistics(books: viewModel.books))
+                }
+#endif
 #if Metas
                 if config.enableGoals {
                     GoalSummaryView(
@@ -71,6 +96,12 @@ struct BookListView: View {
 #if Importar
                 if config.enableImport {
                     ImportButton(existingBooks: viewModel.books, addBooks: viewModel.addBooks, message: $importMessage)
+                }
+#endif
+#if Categorias
+                if config.enableCategories {
+                    CategoryFilterRow(plugin: categories)
+                        .inlinedOnWindows()
                 }
 #endif
 #if Favoritos
@@ -125,6 +156,11 @@ struct BookListView: View {
     /// Los filtros se encadenan: un libro se ve solo si pasa cada uno de ellos.
     private var visibleBooks: [Book] {
         var books = viewModel.books
+#if Categorias
+        if config.enableCategories {
+            books = books.filter(categories.matches)
+        }
+#endif
 #if Favoritos
         if config.enableFavorites {
             books = books.filter(favorites.matches)
@@ -147,9 +183,34 @@ struct BookListView: View {
             info.append(summary)
         }
 #endif
+#if Valoraciones
+        if config.enableRatings, let rating = ratings.rating(for: book.id) {
+            info.append(rating.starsText)
+        }
+#endif
+#if Categorias
+        if config.enableCategories, let summary = categories.summary(for: book.id) {
+            info.append(summary)
+        }
+#endif
+#if Notas
+        if config.enableNotes, let summary = notes.summary(for: book.id) {
+            info.append(summary)
+        }
+#endif
 #if Favoritos
         if config.enableFavorites, favorites.isFavorite(book.id) {
             info.append("★ Favorito")
+        }
+#endif
+#if Prestamos
+        if config.enableLoans, let loan = loans.activeLoan(for: book.id) {
+            info.append(loan.summary)
+        }
+#endif
+#if Edicion
+        if config.enableEdition, let summary = edition.edition(for: book.id).summary {
+            info.append(summary)
         }
 #endif
         return info
@@ -164,9 +225,33 @@ struct BookListView: View {
                 .inlinedOnWindows()
         }
 #endif
+#if Notas
+        if config.enableNotes {
+            BookNotesSection(plugin: notes, bookID: book.id)
+                .inlinedOnWindows()
+        }
+#endif
+#if Categorias
+        if config.enableCategories {
+            BookCategoriesSection(plugin: categories, bookID: book.id)
+                .inlinedOnWindows()
+        }
+#endif
+#if Valoraciones
+        if config.enableRatings {
+            BookRatingSection(plugin: ratings, bookID: book.id)
+                .inlinedOnWindows()
+        }
+#endif
 #if Favoritos
         if config.enableFavorites {
             BookFavoriteSection(plugin: favorites, bookID: book.id)
+                .inlinedOnWindows()
+        }
+#endif
+#if Prestamos
+        if config.enableLoans {
+            BookLoanSection(plugin: loans, bookID: book.id)
                 .inlinedOnWindows()
         }
 #endif
@@ -174,6 +259,12 @@ struct BookListView: View {
         // O5 requiere F1: con el progreso apagado, tampoco se ven las sesiones.
         if config.enableSessions && config.enableProgress {
             BookSessionsSection(plugin: sessions, bookID: book.id)
+                .inlinedOnWindows()
+        }
+#endif
+#if Edicion
+        if config.enableEdition {
+            BookEditionSection(plugin: edition, bookID: book.id)
                 .inlinedOnWindows()
         }
 #endif
