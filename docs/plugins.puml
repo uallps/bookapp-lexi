@@ -1,0 +1,92 @@
+@startuml
+title Lexi: sistema de plugins
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam classAttributeIconSize 0
+skinparam nodesep 30
+skinparam ranksep 45
+hide empty members
+
+interface FeaturePlugin {
+  name: String
+}
+interface DataPlugin {
+  willDeleteBook(book)
+  didDeleteBook(id)
+}
+interface StatusPlugin {
+  didChangeStatus(of:to:)
+}
+interface ViewPlugin {
+  isEnabled: Bool
+  bookRowView(for:) -> RowContent?
+  bookDetailView(for:) -> DetailContent?
+  settingsView() -> SettingsContent
+  settingsSection() -> SettingsSectionContent?
+}
+interface LibraryPlugin {
+  libraryPlace: LibraryPlace
+  libraryView(for: BookLibrary) -> LibraryContent
+  visibleBooks(books) -> [Book]
+}
+interface ScreenPlugin {
+  screenTitle: String
+  screenIcon: String
+  screenView(for: BookLibrary) -> ScreenContent
+}
+interface BookLibrary {
+  books: [Book]
+  addBook(title:author:)
+  addBooks(books)
+}
+class PluginRegistry <<Singleton>> {
+  register(plugin)
+  notifyBookWillBeDeleted(book)
+  notifyBookDidDelete(id:)
+  notifyStatusChanged(of:to:)
+  bookRowViews(for:) -> [PluginView]
+  bookDetailViews(for:) -> [PluginView]
+  settingsViews() -> [PluginView]
+  settingsSections() -> [PluginView]
+  libraryViews(for:) -> [PluginView]
+  visibleBooks(books) -> [Book]
+  screens(for:) -> [PluginScreen]
+}
+
+class BookListViewModel
+class "BookApp, BookListView, BookRowView,\nBookDetailView, SettingsView" as Views
+class AppPlugins <<enum>> {
+  {static} register(in:config:)
+}
+
+' Plugins de las características
+class "Progress, Notes, Ratings,\nLoans, Sessions, Edition" as Data
+class "Categories, Favorites" as DataLibrary
+class ReadingDatesPlugin
+class "Statistics, Goals,\nSearch, Export, Import" as Library
+class WishlistPlugin
+
+FeaturePlugin <|-- DataPlugin
+FeaturePlugin <|-- StatusPlugin
+FeaturePlugin <|-- ViewPlugin
+ViewPlugin <|-- LibraryPlugin
+ViewPlugin <|-- ScreenPlugin
+
+PluginRegistry o-- "*" FeaturePlugin
+BookListViewModel ..> PluginRegistry : avisa
+Views ..> PluginRegistry : pide vistas
+AppPlugins ..> PluginRegistry : registra
+BookLibrary <|.. BookListViewModel
+
+DataPlugin <|.. Data
+ViewPlugin <|.. Data
+DataPlugin <|.. DataLibrary
+LibraryPlugin <|.. DataLibrary
+DataPlugin <|.. ReadingDatesPlugin
+StatusPlugin <|.. ReadingDatesPlugin
+ViewPlugin <|.. ReadingDatesPlugin
+LibraryPlugin <|.. Library
+ScreenPlugin <|.. WishlistPlugin
+@enduml

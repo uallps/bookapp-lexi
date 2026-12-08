@@ -1,0 +1,72 @@
+@startuml
+title Lexi: modelo de características
+
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam nodesep 12
+skinparam ranksep 60
+skinparam rectangle {
+    roundCorner 5
+}
+
+rectangle "Lexi (BookApp)" as App
+rectangle "Biblioteca (Core)" as Core
+rectangle "Título" as Title
+rectangle "Estado de lectura" as Status
+rectangle "Persistencia" as Pers
+rectangle "JSON" as JSON
+rectangle "SwiftData" as SwiftData
+
+rectangle "F1 Progreso" as F1
+rectangle "F2 Notas y citas" as F2
+rectangle "F3 Categorías" as F3
+rectangle "F4 Valoraciones y reseñas" as F4
+rectangle "F5 Estadísticas" as F5
+rectangle "O1 Favoritos" as O1
+rectangle "O2 Lista de deseos" as O2
+rectangle "O3 Metas de lectura" as O3
+rectangle "O4 Préstamos" as O4
+rectangle "O5 Sesiones de lectura" as O5
+rectangle "O6 Búsqueda y ordenación" as O6
+rectangle "O7 Exportar a CSV" as O7
+rectangle "O8 Importar desde CSV" as O8
+rectangle "O9 Datos de edición" as O9
+rectangle "O10 Fechas de lectura" as O10
+
+App --@ Core
+Core --@ Title
+Core --@ Status
+Core --@ Pers
+
+' Grupo alternativo (XOR): exactamente una
+interface " " as XOR #black
+Pers -- XOR
+XOR -- JSON
+XOR -- SwiftData
+
+App --0 F1
+App --0 F2
+App --0 F3
+App --0 F4
+App --0 F5
+App --0 O1
+App --0 O2
+App --0 O3
+App --0 O4
+App --0 O5
+App --0 O6
+App --0 O7
+App --0 O8
+App --0 O9
+App --0 O10
+
+O5 .[norank].> F1 : requiere
+
+legend right
+  ● obligatoria   ○ opcional
+  Persistencia: grupo alternativo (exactamente una)
+  SwiftData solo existe en macOS e iOS
+endlegend
+@enduml
