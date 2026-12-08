@@ -47,6 +47,7 @@ struct SettingsView: View {
 #if Metas
             if config.enableGoals {
                 GoalSettingsSection(plugin: goals)
+                    .inlinedOnWindows()
             }
 #endif
 #if canImport(SwiftData)
@@ -61,5 +62,6 @@ struct SettingsView: View {
 #endif
         }
         .navigationTitle("Ajustes")
+        .fillsScreenOnWindows()
     }
 }

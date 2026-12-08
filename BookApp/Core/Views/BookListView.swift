@@ -28,6 +28,14 @@ struct BookListView: View {
     /// O6: estado de pantalla para búsqueda y orden. No es DataPlugin: no persiste entre sesiones.
     @State private var libraryQuery = LibraryQuery()
 #endif
+#if Exportar
+    /// O7: resultado de la última exportación.
+    @State private var exportMessage: String?
+#endif
+#if Importar
+    /// O8: resultado de la última importación.
+    @State private var importMessage: String?
+#endif
 
     /// Quien crea la lista decide dónde se guardan los libros.
     init(storageProvider: BookStorageProvider = JSONStorageProvider()) {
@@ -57,17 +65,18 @@ struct BookListView: View {
 #endif
 #if Exportar
                 if config.enableExport {
-                    ExportButton(books: viewModel.books)
+                    ExportButton(books: viewModel.books, message: $exportMessage)
                 }
 #endif
 #if Importar
                 if config.enableImport {
-                    ImportButton(existingBooks: viewModel.books, addBooks: viewModel.addBooks)
+                    ImportButton(existingBooks: viewModel.books, addBooks: viewModel.addBooks, message: $importMessage)
                 }
 #endif
 #if Favoritos
                 if config.enableFavorites {
                     FavoritesFilterRow(plugin: favorites, favoriteCount: favorites.count(in: viewModel.books))
+                        .inlinedOnWindows()
                 }
 #endif
                 ForEach(visibleBooks) { book in
@@ -81,6 +90,7 @@ struct BookListView: View {
             }
             .navigationTitle("Libros")
         }
+        .fillsScreenOnWindows()
     }
 
     /// Una fila: enlace al detalle del libro, con menú contextual para borrarlo.
@@ -151,22 +161,26 @@ struct BookListView: View {
 #if Progreso
         if config.enableProgress {
             BookProgressSection(plugin: progress, bookID: book.id)
+                .inlinedOnWindows()
         }
 #endif
 #if Favoritos
         if config.enableFavorites {
             BookFavoriteSection(plugin: favorites, bookID: book.id)
+                .inlinedOnWindows()
         }
 #endif
 #if Sesiones && Progreso
         // O5 requiere F1: con el progreso apagado, tampoco se ven las sesiones.
         if config.enableSessions && config.enableProgress {
             BookSessionsSection(plugin: sessions, bookID: book.id)
+                .inlinedOnWindows()
         }
 #endif
 #if FechasLectura
         if config.enableReadingDates {
             BookDatesSection(plugin: readingDates, bookID: book.id)
+                .inlinedOnWindows()
         }
 #endif
     }

@@ -39,6 +39,7 @@ struct WishlistView: View {
             }
         }
         .navigationTitle("Deseos")
+        .fillsScreenOnWindows()
     }
 
     private func addWish() {
