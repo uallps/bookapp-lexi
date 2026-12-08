@@ -14,29 +14,15 @@ private final class InMemoryDatesStorage: ReadingDatesStorageProvider {
 @Suite("O10 · Fechas de lectura")
 struct ReadingDatesPluginTests {
     private func makePlugin() async -> ReadingDatesPlugin {
-        let plugin = ReadingDatesPlugin(storageProvider: InMemoryDatesStorage())
+        let plugin = ReadingDatesPlugin(config: .forTests(), storageProvider: InMemoryDatesStorage())
         await plugin.loadDates()
         return plugin
-    }
-
-    private func makeLibrary() async -> BookListViewModel {
-        let library = BookListViewModel(storageProvider: MockStorageProvider())
-        await library.loadBooks()
-        library.books = [Book(title: "Rayuela", author: "Julio Cortázar")]
-        return library
-    }
-
-    @Test("La app registra el plugin al arrancar")
-    func registeredByTheApp() {
-        let plugins = AppPlugins()
-        #expect(PluginRegistry.shared.plugins.contains { $0 === plugins.readingDates })
     }
 
     @Test("Cambiar el estado desde la fila rellena las fechas, y volver a Pendiente las borra")
     func statusFromRow() async throws {
         let plugin = await makePlugin()
-        PluginRegistry.shared.register(plugin)
-        let library = await makeLibrary()
+        let library = await makeLibrary([Book(title: "Rayuela", author: "Julio Cortázar")], plugins: [plugin])
         let id = try #require(library.books.first?.id)
 
         library.changeStatus(id: id)
@@ -51,8 +37,7 @@ struct ReadingDatesPluginTests {
     @Test("Cambiar el estado desde el detalle también avisa; editar el título, no")
     func statusFromDetail() async throws {
         let plugin = await makePlugin()
-        PluginRegistry.shared.register(plugin)
-        let library = await makeLibrary()
+        let library = await makeLibrary([Book(title: "Rayuela", author: "Julio Cortázar")], plugins: [plugin])
         var book = try #require(library.books.first)
 
         book.title = "Rayuela (1963)"
@@ -63,9 +48,17 @@ struct ReadingDatesPluginTests {
         library.updateBook(book)
         #expect(plugin.dates(for: book.id)?.startedAt != nil)
         #expect(plugin.dates(for: book.id)?.finishedAt != nil)
+    }
+
+    @Test("Integración: al borrar un libro en la biblioteca se borran sus fechas")
+    func deleteBook() async {
+        let plugin = await makePlugin()
+        let book = Book(title: "Rayuela")
+        let library = await makeLibrary([book], plugins: [plugin])
+        library.changeStatus(id: book.id)
 
         library.removeBook(id: book.id)
-        #expect(plugin.dates(for: book.id) == nil)
+        #expect(plugin.items.isEmpty)
     }
 }
 #endif

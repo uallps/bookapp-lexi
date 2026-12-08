@@ -23,8 +23,7 @@ struct SessionsPluginTests {
     /// «Hoy» en las pruebas: jueves 26 de noviembre de 2026, a las 18:00.
     let today = Date(timeIntervalSince1970: 1_795_716_000)
     let bookID = UUID()
-    let fileURL = FileManager.default.temporaryDirectory
-        .appendingPathComponent("sessions-\(UUID().uuidString).json")
+    let fileURL = temporaryFile()
 
     private func daysAgo(_ days: Int, hour: Int = 0) -> Date {
         let start = calendar.startOfDay(for: today)
@@ -41,9 +40,9 @@ struct SessionsPluginTests {
     }
 
     private func makePlugins() async -> (ProgressPlugin, SessionsPlugin) {
-        let progress = ProgressPlugin(storageProvider: InMemoryProgressStorage())
+        let progress = ProgressPlugin(config: .forTests(), storageProvider: InMemoryProgressStorage())
         await progress.loadProgress()
-        let sessions = SessionsPlugin(progress: progress, storage: JSONListStorage(fileURL: fileURL))
+        let sessions = SessionsPlugin(config: .forTests(), progress: progress, storage: JSONListStorage(fileURL: fileURL))
         await sessions.loadSessions()
         return (progress, sessions)
     }
@@ -124,7 +123,7 @@ struct SessionsPluginTests {
         #expect(progress.progress(for: bookID) == nil)
     }
 
-    @Test("Al borrar un libro se borran sus sesiones y no las de otros")
+    @Test("Integración: al borrar un libro en la biblioteca se borran sus sesiones y no las de otros")
     func deleteBook() async {
         let (_, sessions) = await makePlugins()
         let book = Book(id: bookID, title: "Fortunata y Jacinta")
@@ -132,7 +131,7 @@ struct SessionsPluginTests {
         sessions.log(pages: 10, for: book.id, on: today)
         sessions.log(pages: 10, for: other, on: today)
 
-        sessions.willDeleteBook(book)
+        await makeLibrary([book], plugins: [sessions]).removeBook(id: book.id)
         #expect(sessions.sessions(for: book.id).isEmpty)
         #expect(sessions.sessions(for: other).count == 1)
     }

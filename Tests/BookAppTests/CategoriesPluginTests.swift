@@ -6,13 +6,12 @@ import Testing
 @MainActor
 @Suite("F3 · Categorías")
 struct CategoriesPluginTests {
-    let fileURL = FileManager.default.temporaryDirectory
-        .appendingPathComponent("categories-\(UUID().uuidString).json")
+    let fileURL = temporaryFile()
     let book = Book(title: "Ficciones")
     let other = Book(title: "Pedro Páramo")
 
     private func makePlugin() async -> CategoriesPlugin {
-        let plugin = CategoriesPlugin(storage: JSONListStorage(fileURL: fileURL))
+        let plugin = CategoriesPlugin(config: .forTests(), storage: JSONListStorage(fileURL: fileURL))
         await plugin.loadCategories()
         return plugin
     }
@@ -83,13 +82,13 @@ struct CategoriesPluginTests {
         #expect([book, other].filter(plugin.matches).count == 2)
     }
 
-    @Test("Al borrar un libro se desasigna, y la categoría se conserva")
+    @Test("Integración: al borrar un libro en la biblioteca se desasigna, y la categoría se conserva")
     func deleteBook() async {
         let plugin = await makePlugin()
         plugin.create(named: "Cuentos", assigning: book.id)
         plugin.create(named: "Cuentos", assigning: other.id)
 
-        plugin.willDeleteBook(book)
+        await makeLibrary([book], plugins: [plugin]).removeBook(id: book.id)
         #expect(plugin.items.map(\.bookIDs) == [[other.id]])
     }
 

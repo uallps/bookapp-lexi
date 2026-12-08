@@ -21,13 +21,13 @@ enum LibraryExporter {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    /// Escribe el CSV en Documentos/books-export.csv y devuelve la ruta.
+    /// Escribe books-export.csv en Documentos (en pruebas, en otra carpeta) y devuelve la ruta.
     @discardableResult
-    static func export(_ books: [Book]) throws -> URL {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+    static func export(_ books: [Book], to folder: URL? = nil) throws -> URL {
+        let folder = folder ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
         // La carpeta Documentos no existe en todos los sistemas (por ejemplo, un Linux mínimo).
-        try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
-        let url = documents.appendingPathComponent(filename)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent(filename)
         try csv(for: books).write(to: url, atomically: true, encoding: .utf8)
         return url
     }

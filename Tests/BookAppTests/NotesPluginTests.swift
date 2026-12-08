@@ -6,12 +6,11 @@ import Testing
 @MainActor
 @Suite("F2 · Notas y citas")
 struct NotesPluginTests {
-    let fileURL = FileManager.default.temporaryDirectory
-        .appendingPathComponent("notes-\(UUID().uuidString).json")
+    let fileURL = temporaryFile()
     let book = Book(title: "Rayuela")
 
     private func makePlugin() async -> NotesPlugin {
-        let plugin = NotesPlugin(storage: JSONListStorage(fileURL: fileURL))
+        let plugin = NotesPlugin(config: .forTests(), storage: JSONListStorage(fileURL: fileURL))
         await plugin.loadNotes()
         return plugin
     }
@@ -52,14 +51,14 @@ struct NotesPluginTests {
         #expect(plugin.summary(for: book.id) == "2 notas · 1 cita")
     }
 
-    @Test("Al borrar un libro se borran sus notas y no las de otros")
+    @Test("Integración: al borrar un libro en la biblioteca se borran sus notas y no las de otros")
     func deleteBook() async {
         let plugin = await makePlugin()
         let other = UUID()
         plugin.add(.note, to: book.id)
         plugin.add(.note, to: other)
 
-        plugin.willDeleteBook(book)
+        await makeLibrary([book], plugins: [plugin]).removeBook(id: book.id)
         #expect(plugin.items.map(\.bookID) == [other])
     }
 
