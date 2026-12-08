@@ -1,5 +1,5 @@
 #if Edicion
-import Foundation
+import SwiftUI
 import Observation
 
 /// Plugin O9 (Datos de edición). Guarda los datos de edición de cada libro en su propio fichero
@@ -13,11 +13,13 @@ final class EditionPlugin: DataPlugin {
         didSet { save() }
     }
 
+    @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storage: JSONListStorage<EditionInfo>
     @ObservationIgnored private var loaded = false
 
     /// Por defecto guarda en editions.json; en pruebas se le pasa otro fichero.
-    init(storage: JSONListStorage<EditionInfo>? = nil) {
+    init(config: AppConfig, storage: JSONListStorage<EditionInfo>? = nil) {
+        self.config = config
         self.storage = storage ?? JSONListStorage(filename: "editions.json")
         _Concurrency.Task { await loadEditions() }
     }
@@ -78,6 +80,25 @@ final class EditionPlugin: DataPlugin {
                 print("\(name): no se han guardado las ediciones: \(error)")
             }
         }
+    }
+}
+
+// MARK: - ViewPlugin: las vistas que aporta
+
+extension EditionPlugin: ViewPlugin {
+    var isEnabled: Bool { config.enableEdition }
+
+    func bookRowView(for book: Book) -> (some View)? {
+        edition(for: book.id).summary.map { Text($0).bookCaption() }
+    }
+
+    func bookDetailView(for book: Book) -> (some View)? {
+        BookEditionSection(plugin: self, bookID: book.id)
+            .inlinedOnWindows()
+    }
+
+    func settingsView() -> some View {
+        Toggle("O9: Datos de edición", isOn: config.binding(\.enableEdition))
     }
 }
 #endif

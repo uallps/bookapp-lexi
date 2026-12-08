@@ -1,5 +1,5 @@
 #if FechasLectura
-import Foundation
+import SwiftUI
 import Observation
 
 /// Plugin O10 (Fechas de lectura). Guarda las fechas de inicio y fin de lectura
@@ -14,10 +14,12 @@ final class ReadingDatesPlugin: DataPlugin, StatusPlugin {
         didSet { save() }
     }
 
+    @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storageProvider: ReadingDatesStorageProvider
     @ObservationIgnored private var loaded = false
 
-    init(storageProvider: ReadingDatesStorageProvider = JSONReadingDatesStorageProvider()) {
+    init(config: AppConfig, storageProvider: ReadingDatesStorageProvider = JSONReadingDatesStorageProvider()) {
+        self.config = config
         self.storageProvider = storageProvider
         _Concurrency.Task { await loadDates() }
     }
@@ -96,6 +98,21 @@ final class ReadingDatesPlugin: DataPlugin, StatusPlugin {
                 print("No se han guardado las fechas de lectura: \(error)")
             }
         }
+    }
+}
+
+// MARK: - ViewPlugin: las vistas que aporta
+
+extension ReadingDatesPlugin: ViewPlugin {
+    var isEnabled: Bool { config.enableReadingDates }
+
+    func bookDetailView(for book: Book) -> (some View)? {
+        BookDatesSection(plugin: self, bookID: book.id)
+            .inlinedOnWindows()
+    }
+
+    func settingsView() -> some View {
+        Toggle("O10: Mostrar fechas de lectura", isOn: config.binding(\.enableReadingDates))
     }
 }
 #endif

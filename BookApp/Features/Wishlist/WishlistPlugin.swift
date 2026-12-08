@@ -1,19 +1,23 @@
 #if Deseos
-import Foundation
+import SwiftUI
 import Observation
 
 /// Datos persistentes de la lista de deseos, independientes de la biblioteca.
 @Observable
-final class WishlistPlugin {
+final class WishlistPlugin: FeaturePlugin {
+    let name = "Lista de deseos"
+
     private(set) var items: [WishItem] = [] {
         didSet { save() }
     }
 
+    @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let fileURL: URL
 
-    init(filename: String = "wishlist.json") {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        fileURL = documents.appendingPathComponent(filename)
+    /// Por defecto guarda en wishlist.json; en pruebas se le pasa otro fichero.
+    init(config: AppConfig, fileURL: URL? = nil) {
+        self.config = config
+        self.fileURL = fileURL ?? JSONListStorage<WishItem>(filename: "wishlist.json").fileURL
         load()
     }
 
@@ -60,6 +64,23 @@ final class WishlistPlugin {
         } catch {
             print("No se ha guardado la lista de deseos: \(error)")
         }
+    }
+}
+
+// MARK: - ScreenPlugin: las vistas que aporta
+
+extension WishlistPlugin: ScreenPlugin {
+    var isEnabled: Bool { config.enableWishlist }
+
+    var screenTitle: String { "Deseos" }
+    var screenIcon: String { "heart" }
+
+    func screenView(for library: BookLibrary) -> some View {
+        WishlistView(wishlist: self, addBook: library.addBook)
+    }
+
+    func settingsView() -> some View {
+        Toggle("O2: Mostrar lista de deseos", isOn: config.binding(\.enableWishlist))
     }
 }
 #endif

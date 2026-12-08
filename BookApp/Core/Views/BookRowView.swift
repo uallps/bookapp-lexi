@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// Fila de un libro. No conoce el ViewModel ni las características: recibe las líneas
-/// extra que aportan los plugins activos y la acción de cambiar el estado.
+/// Fila de un libro. No conoce el ViewModel ni las características: muestra lo que
+/// le dé el registro para este libro.
 struct BookRowView: View {
     let book: Book
-    let extraInfo: [String]
     let changeStatus: () -> Void
 
     var body: some View {
@@ -22,10 +21,9 @@ struct BookRowView: View {
                 }
                 Text(book.status.rawValue)
                     .bookCaption(color: book.status.color)
-                // Puntos de variación en ejecución: solo llegan las líneas de las características activas.
-                ForEach(extraInfo, id: \.self) { line in
-                    Text(line)
-                        .bookCaption()
+                // Punto de extensión: los datos de los plugins activos.
+                ForEach(PluginRegistry.shared.bookRowViews(for: book)) { pluginView in
+                    pluginView.view
                 }
             }
         }

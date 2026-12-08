@@ -1,114 +1,54 @@
-import SwiftUI
-
-/// Los plugins de la app. Se crean y se registran una sola vez, al arrancar, y llegan
-/// a las vistas por el entorno. Cada característica añade aquí, dentro de su `#if`:
-/// una propiedad, su `register(...)` y su `.environment(...)`.
-final class AppPlugins {
+/// Los plugins de cada producto. Es el único sitio, fuera de su propia carpeta, que nombra cada plugin:
+/// un producto registra los de sus características y el producto base, ninguno.
+enum AppPlugins {
+    /// Crea y registra los plugins. El orden de registro es el orden en que se ven.
+    static func register(in registry: PluginRegistry, config: AppConfig) {
 #if Progreso
-    let progress = ProgressPlugin()
+        let progress = ProgressPlugin(config: config)
+        registry.register(progress)
 #endif
 #if Notas
-    let notes = NotesPlugin()
+        registry.register(NotesPlugin(config: config))
 #endif
 #if Categorias
-    let categories = CategoriesPlugin()
+        registry.register(CategoriesPlugin(config: config))
 #endif
 #if Valoraciones
-    let ratings = RatingsPlugin()
+        registry.register(RatingsPlugin(config: config))
+#endif
+#if Estadisticas
+        registry.register(StatisticsPlugin(config: config))
 #endif
 #if Favoritos
-    let favorites = FavoritesPlugin()
-#endif
-#if Sesiones && Progreso
-    /// O5 depende de F1: se crea con el plugin de progreso (por eso es `lazy`).
-    lazy var sessions = SessionsPlugin(progress: progress)
-#endif
-#if Metas
-    let goals = GoalsPlugin()
+        registry.register(FavoritesPlugin(config: config))
 #endif
 #if Deseos
-    let wishlist = WishlistPlugin()
-#endif
-#if FechasLectura
-    let readingDates = ReadingDatesPlugin()
-#endif
-#if Prestamos
-    let loans = LoansPlugin()
-#endif
-#if Edicion
-    let edition = EditionPlugin()
-#endif
-
-    init() {
-#if Progreso
-        PluginRegistry.shared.register(progress)
-#endif
-#if Notas
-        PluginRegistry.shared.register(notes)
-#endif
-#if Categorias
-        PluginRegistry.shared.register(categories)
-#endif
-#if Valoraciones
-        PluginRegistry.shared.register(ratings)
-#endif
-#if Favoritos
-        PluginRegistry.shared.register(favorites)
-#endif
-#if Sesiones && Progreso
-        PluginRegistry.shared.register(sessions)
+        registry.register(WishlistPlugin(config: config))
 #endif
 #if Metas
-        PluginRegistry.shared.register(goals)
-#endif
-#if FechasLectura
-        PluginRegistry.shared.register(readingDates)
+        registry.register(GoalsPlugin(config: config))
 #endif
 #if Prestamos
-        PluginRegistry.shared.register(loans)
-#endif
-#if Edicion
-        PluginRegistry.shared.register(edition)
-#endif
-    }
-}
-
-extension View {
-    /// Pone cada plugin compilado en el entorno, para que las vistas lo lean con `@Environment`.
-    func withPlugins(_ plugins: AppPlugins) -> some View {
-        self
-#if Progreso
-            .environment(plugins.progress)
-#endif
-#if Notas
-            .environment(plugins.notes)
-#endif
-#if Categorias
-            .environment(plugins.categories)
-#endif
-#if Valoraciones
-            .environment(plugins.ratings)
-#endif
-#if Favoritos
-            .environment(plugins.favorites)
+        registry.register(LoansPlugin(config: config))
 #endif
 #if Sesiones && Progreso
-            .environment(plugins.sessions)
+        // O5 depende de F1: cada sesión hace avanzar su progreso.
+        registry.register(SessionsPlugin(config: config, progress: progress))
 #endif
-#if Metas
-            .environment(plugins.goals)
+#if Busqueda
+        registry.register(SearchPlugin(config: config))
 #endif
-#if Deseos
-            .environment(plugins.wishlist)
+#if Exportar
+        registry.register(ExportPlugin(config: config))
 #endif
-#if FechasLectura
-            .environment(plugins.readingDates)
-#endif
-#if Prestamos
-            .environment(plugins.loans)
+#if Importar
+        registry.register(ImportPlugin(config: config))
 #endif
 #if Edicion
-            .environment(plugins.edition)
+        registry.register(EditionPlugin(config: config))
+#endif
+#if FechasLectura
+        registry.register(ReadingDatesPlugin(config: config))
 #endif
     }
 }

@@ -1,5 +1,5 @@
 #if Categorias
-import Foundation
+import SwiftUI
 import Observation
 
 /// Plugin F3 (Categorías). Guarda las categorías y sus libros en su propio fichero, filtra la lista
@@ -19,11 +19,13 @@ final class CategoriesPlugin: DataPlugin {
     /// Lo escrito en «Nueva categoría» de cada libro. Es estado de pantalla: no se guarda.
     var newName: [UUID: String] = [:]
 
+    @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storage: JSONListStorage<BookCategory>
     @ObservationIgnored private var loaded = false
 
     /// Por defecto guarda en categories.json; en pruebas se le pasa otro fichero.
-    init(storage: JSONListStorage<BookCategory>? = nil) {
+    init(config: AppConfig, storage: JSONListStorage<BookCategory>? = nil) {
+        self.config = config
         self.storage = storage ?? JSONListStorage(filename: "categories.json")
         _Concurrency.Task { await loadCategories() }
     }
@@ -130,6 +132,41 @@ final class CategoriesPlugin: DataPlugin {
                 print("\(name): no se han guardado las categorías: \(error)")
             }
         }
+    }
+}
+
+// MARK: - LibraryPlugin: las vistas que aporta
+
+extension CategoriesPlugin: LibraryPlugin {
+    var isEnabled: Bool { config.enableCategories }
+
+    func bookRowView(for book: Book) -> (some View)? {
+        summary(for: book.id).map { Text($0).bookCaption() }
+    }
+
+    func bookDetailView(for book: Book) -> (some View)? {
+        BookCategoriesSection(plugin: self, bookID: book.id)
+            .inlinedOnWindows()
+    }
+
+    var libraryPlace: LibraryPlace { .filters }
+
+    func libraryView(for library: BookLibrary) -> some View {
+        CategoryFilterRow(plugin: self)
+            .inlinedOnWindows()
+    }
+
+    func visibleBooks(_ books: [Book]) -> [Book] {
+        books.filter(matches)
+    }
+
+    func settingsView() -> some View {
+        Toggle("F3: Categorías", isOn: config.binding(\.enableCategories))
+    }
+
+    func settingsSection() -> (some View)? {
+        CategorySettingsSection(plugin: self)
+            .inlinedOnWindows()
     }
 }
 #endif
