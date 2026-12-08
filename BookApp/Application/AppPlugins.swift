@@ -32,6 +32,12 @@ final class AppPlugins {
 #if FechasLectura
     let readingDates = ReadingDatesPlugin()
 #endif
+#if Prestamos
+    let loans = LoansPlugin()
+#endif
+#if Edicion
+    let edition = EditionPlugin()
+#endif
 
     init() {
 #if Progreso
@@ -57,6 +63,12 @@ final class AppPlugins {
 #endif
 #if FechasLectura
         PluginRegistry.shared.register(readingDates)
+#endif
+#if Prestamos
+        PluginRegistry.shared.register(loans)
+#endif
+#if Edicion
+        PluginRegistry.shared.register(edition)
 #endif
     }
 }
@@ -91,6 +103,12 @@ extension View {
 #endif
 #if FechasLectura
             .environment(plugins.readingDates)
+#endif
+#if Prestamos
+            .environment(plugins.loans)
+#endif
+#if Edicion
+            .environment(plugins.edition)
 #endif
     }
 }

@@ -21,11 +21,11 @@ struct CategoriesPluginTests {
     func create() async {
         let plugin = await makePlugin()
 
-        plugin.newName = "  Cuentos "
+        plugin.newName[book.id] = "  Cuentos "
         plugin.createFromNewName(assigning: book.id)
         #expect(plugin.items.map(\.name) == ["Cuentos"])
         #expect(plugin.summary(for: book.id) == "Categoría: Cuentos")
-        #expect(plugin.newName.isEmpty)
+        #expect(plugin.newName[book.id] == nil)
     }
 
     @Test("No se crean categorías sin nombre ni repetidas")

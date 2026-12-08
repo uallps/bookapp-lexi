@@ -48,6 +48,12 @@ final class AppConfig {
         didSet { store(enableWishlist, forKey: "enableWishlist") }
     }
 #endif
+    var enableLoans: Bool {   // O4: Préstamos
+        didSet { store(enableLoans, forKey: "enableLoans") }
+    }
+    var enableEdition: Bool {   // O9: Datos de edición
+        didSet { store(enableEdition, forKey: "enableEdition") }
+    }
     /// Dónde se guardan los libros. En UserDefaults se guarda su nombre ("JSON", "SwiftData").
     var storageType: StorageType {
         didSet { store(storageType.rawValue, forKey: "storageType") }
@@ -80,6 +86,8 @@ final class AppConfig {
 #if Deseos
         enableWishlist = defaults.object(forKey: "enableWishlist") as? Bool ?? false
 #endif
+        enableLoans = defaults.object(forKey: "enableLoans") as? Bool ?? false
+        enableEdition = defaults.object(forKey: "enableEdition") as? Bool ?? false
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
 #if Busqueda
         enableBusqueda = defaults.object(forKey: "enableBusqueda") as? Bool ?? false

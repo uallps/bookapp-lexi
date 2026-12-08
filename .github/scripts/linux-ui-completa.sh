@@ -15,10 +15,10 @@ BIN="$(swift build --product BookApp --traits Completa --show-bin-path)/BookApp"
 export HOME="$(getent passwd "$(id -u)" | cut -d: -f6)"
 DOCS=~/Documents
 mkdir -p "$DOCS" ~/.config
-rm -f "$DOCS"/{books,progress,notes,categories,ratings,favorites,sessions,goals,wishlist,reading-dates}.json "$DOCS"/books-{export,import}.csv
+rm -f "$DOCS"/{books,progress,notes,categories,ratings,loans,editions,favorites,sessions,goals,wishlist,reading-dates}.json "$DOCS"/books-{export,import}.csv
 {
   echo '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>'
-  for flag in Progress Notes Categories Ratings Statistics Favorites Wishlist Goals Sessions Busqueda Export Import ReadingDates; do
+  for flag in Progress Notes Categories Ratings Statistics Loans Edition Favorites Wishlist Goals Sessions Busqueda Export Import ReadingDates; do
     echo "<key>enable$flag</key><true/>"
   done
   echo '</dict></plist>'
@@ -41,7 +41,7 @@ click 316 230; saved books-export.csv "George Orwell"                   # O7
 { cat "$DOCS/books-export.csv"; echo ',"Yo, robot",Isaac Asimov,Pendiente'; } > "$DOCS/books-import.csv"
 click 316 296; shot 4-exportar-importar; saved books.json "Yo, robot"   # O8
 
-click 77 106; click 745 520; shot 5-ajustes                             # O3: +1
+click 77 106; click 745 570; shot 5-ajustes                             # O3: +1
 saved goals.json '"target":13'
 
 click 77 138                                                            # O2
@@ -54,8 +54,15 @@ click 77 74; shot 7-libros-con-deseo
 click 450 475                                                           # detalle del primer libro
 click 382 176; click 382 176                                            # Leído → Pendiente → Leyendo
 saved reading-dates.json startedAt                                      # O10
-down; click 284 419; saved favorites.json bookID                        # O1
-down; click 424 504; saved sessions.json '"pages":25'                   # O5: +25
+# Las posiciones se cuentan con el detalle desplazado hasta el final. Cada cambio lo devuelve arriba.
+down; click 284 207; saved favorites.json bookID                        # O1
+down; click 450 275; write "Ana"; down; click 743 275                   # O4
+saved loans.json '"person":"Ana"'
+down; click 424 364; saved sessions.json '"pages":25'                   # O5: +25
+down; click 450 436; write "9780306406157"                              # O9
+down; click 450 470; write "Alianza"
+down; click 450 504; write "2019"
+saved editions.json 9780306406157; saved editions.json Alianza; saved editions.json '"year":2019'
 saved progress.json '"currentPage":25'                                  # F1
 click 471 480; saved ratings.json '"stars":4'                           # F4
 click 480 408; write "Novela"; click 744 408                            # F3

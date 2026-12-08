@@ -16,8 +16,8 @@ struct BookCategoriesSection: View {
             }
             HStack {
                 TextField("Nueva categoría", text: Binding(
-                    get: { plugin.newName },
-                    set: { plugin.newName = $0 }
+                    get: { plugin.newName[bookID] ?? "" },
+                    set: { plugin.newName[bookID] = $0 }
                 ))
                 Button("Crear") { plugin.createFromNewName(assigning: bookID) }
             }

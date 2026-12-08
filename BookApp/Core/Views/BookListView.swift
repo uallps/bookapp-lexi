@@ -32,6 +32,14 @@ struct BookListView: View {
     /// O5: sesiones de lectura (dependen de F1).
     @Environment(SessionsPlugin.self) private var sessions
 #endif
+#if Prestamos
+    /// O4: préstamos.
+    @Environment(LoansPlugin.self) private var loans
+#endif
+#if Edicion
+    /// O9: ISBN, editorial y año.
+    @Environment(EditionPlugin.self) private var edition
+#endif
 #if FechasLectura
     /// O10: el plugin de fechas de lectura llega por el entorno.
     @Environment(ReadingDatesPlugin.self) private var readingDates
@@ -195,6 +203,16 @@ struct BookListView: View {
             info.append("★ Favorito")
         }
 #endif
+#if Prestamos
+        if config.enableLoans, let loan = loans.activeLoan(for: book.id) {
+            info.append(loan.summary)
+        }
+#endif
+#if Edicion
+        if config.enableEdition, let summary = edition.edition(for: book.id).summary {
+            info.append(summary)
+        }
+#endif
         return info
     }
 
@@ -231,10 +249,22 @@ struct BookListView: View {
                 .inlinedOnWindows()
         }
 #endif
+#if Prestamos
+        if config.enableLoans {
+            BookLoanSection(plugin: loans, bookID: book.id)
+                .inlinedOnWindows()
+        }
+#endif
 #if Sesiones && Progreso
         // O5 requiere F1: con el progreso apagado, tampoco se ven las sesiones.
         if config.enableSessions && config.enableProgress {
             BookSessionsSection(plugin: sessions, bookID: book.id)
+                .inlinedOnWindows()
+        }
+#endif
+#if Edicion
+        if config.enableEdition {
+            BookEditionSection(plugin: edition, bookID: book.id)
                 .inlinedOnWindows()
         }
 #endif

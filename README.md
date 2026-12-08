@@ -33,9 +33,11 @@ que reexporta SwiftOpenUI, así que `import SwiftUI` funciona sin cambiar el có
 | Común (F1–F5) | scheme `BookApp Comun` | `swift run --traits Comun BookApp` |
 | Lista de deseos (O2) | scheme `BookApp Deseos` (target con `Deseos` en *Active Compilation Conditions*) | `swift run --traits Deseos BookApp` |
 | Metas de lectura (O3) | scheme `BookApp Metas` (target con `Metas` en *Active Compilation Conditions*) | `swift run --traits Metas BookApp` |
+| Con préstamos (O4) | scheme `BookApp Prestamos` | `swift run --traits Prestamos BookApp` |
 | Con búsqueda y ordenación (O6) | scheme `BookApp Busqueda` | `swift run --traits Busqueda BookApp` |
 | Con exportar (O7) | scheme `BookApp Exportar` | `swift run --traits Exportar BookApp` |
 | Con importar (O8) | scheme `BookApp Importar` | `swift run --traits Importar BookApp` |
+| Con datos de edición (O9) | scheme `BookApp Edicion` | `swift run --traits Edicion BookApp` |
 | Con fechas de lectura (O10) | scheme `BookApp FechasLectura` | `swift run --traits FechasLectura BookApp` |
 | Con favoritos (O1) | scheme `BookApp Favoritos` | `swift run --traits Favoritos BookApp` |
 | Con sesiones de lectura (O5, requiere F1) | scheme `BookApp Sesiones` (`Sesiones Progreso`) | `swift run --traits Sesiones BookApp` |

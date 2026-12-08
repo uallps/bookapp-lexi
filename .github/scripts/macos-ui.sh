@@ -37,7 +37,7 @@ saved() {   # La app puede guardar en Documentos o en su contenedor
 }
 
 # Todas las características a la vez.
-start Progress Notes Categories Ratings Statistics Favorites Wishlist Goals Sessions Busqueda Export Import ReadingDates
+start Progress Notes Categories Ratings Statistics Loans Edition Favorites Wishlist Goals Sessions Busqueda Export Import ReadingDates
 shot 1-libros
 sidebar 2; shot 2-ajustes
 sidebar 3; shot 3-deseos
@@ -68,5 +68,20 @@ saved ratings.json stars
 saved categories.json Novela
 saved notes.json Releer
 sidebar 2; sidebar 1; shot 12-libros-comunes
+stop
+
+# O4 y O9.
+start Loans Edition
+shot 13-libros-o4-o9
+click 260 125; shot 14-detalle-o4-o9
+type_at 700 308 Ana; click 850 308                              # Prestar
+shot 15-prestado
+saved loans.json Ana
+type_at 700 441 9780306406157; type_at 700 478 Alianza; type_at 700 515 2019
+shot 16-edicion
+saved editions.json 9780306406157
+saved editions.json Alianza
+saved editions.json 2019
+sidebar 2; sidebar 1; shot 17-libros-o4-o9
 stop
 echo "Prueba de Mac superada"

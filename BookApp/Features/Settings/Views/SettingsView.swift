@@ -38,6 +38,9 @@ struct SettingsView: View {
 #if Metas
                 Toggle("O3: Mostrar meta de lectura", isOn: $config.enableGoals)
 #endif
+#if Prestamos
+                Toggle("O4: Préstamos", isOn: $config.enableLoans)
+#endif
 #if Sesiones && Progreso
                 // Requiere F1: sin el progreso activado, las sesiones no se muestran.
                 Toggle("O5: Sesiones de lectura", isOn: $config.enableSessions)
@@ -51,10 +54,13 @@ struct SettingsView: View {
 #if Importar
                 Toggle("O8: Importar biblioteca", isOn: $config.enableImport)
 #endif
+#if Edicion
+                Toggle("O9: Datos de edición", isOn: $config.enableEdition)
+#endif
 #if FechasLectura
                 Toggle("O10: Mostrar fechas de lectura", isOn: $config.enableReadingDates)
 #endif
-#if !(Progreso || Notas || Categorias || Valoraciones || Estadisticas || Favoritos || Deseos || Metas || Busqueda || Exportar || Importar || FechasLectura)
+#if !(Progreso || Notas || Categorias || Valoraciones || Estadisticas || Favoritos || Deseos || Metas || Prestamos || Busqueda || Exportar || Importar || Edicion || FechasLectura)
                 Text("Este producto no incluye características opcionales")
                     .bookCaption()
 #endif

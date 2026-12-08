@@ -16,8 +16,8 @@ final class CategoriesPlugin: DataPlugin {
     /// Categoría por la que se filtra la lista (`nil`: todas). Es estado de pantalla: no se guarda.
     private(set) var selectedID: UUID?
 
-    /// Lo escrito en «Nueva categoría». Es estado de pantalla: no se guarda.
-    var newName = ""
+    /// Lo escrito en «Nueva categoría» de cada libro. Es estado de pantalla: no se guarda.
+    var newName: [UUID: String] = [:]
 
     @ObservationIgnored private let storage: JSONListStorage<BookCategory>
     @ObservationIgnored private var loaded = false
@@ -55,8 +55,8 @@ final class CategoriesPlugin: DataPlugin {
 
     /// Crea la categoría escrita en «Nueva categoría» y vacía el campo.
     func createFromNewName(assigning bookID: UUID) {
-        create(named: newName, assigning: bookID)
-        newName = ""
+        create(named: newName[bookID] ?? "", assigning: bookID)
+        newName[bookID] = nil
     }
 
     func setAssigned(_ assigned: Bool, bookID: UUID, to categoryID: UUID) {
