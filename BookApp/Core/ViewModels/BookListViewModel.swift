@@ -4,13 +4,20 @@ import Observation
 @Observable
 final class BookListViewModel: BookLibrary {
     /// Cada cambio en la lista (estado, añadir, borrar o editar en el detalle) se guarda.
-    var books: [Book] = [
-        Book(title: "Don Quijote de la Mancha", author: "Miguel de Cervantes", status: .reading),
-        Book(title: "Cien años de soledad", author: "Gabriel García Márquez", status: .finished),
-        Book(title: "1984", author: "George Orwell")
-    ] {
+    var books = BookListViewModel.sampleBooks {
         didSet { save() }
     }
+
+    /// Los libros de la primera vez que se abre la app. Su id es fijo: hasta el primer cambio no se guardan,
+    /// y con otro id al volver a abrir perderían lo que los plugins ya hayan guardado de ellos.
+    private static let sampleBooks = [
+        Book(id: UUID(uuidString: "00000000-0000-4000-8000-000000000001")!,
+             title: "Don Quijote de la Mancha", author: "Miguel de Cervantes", status: .reading),
+        Book(id: UUID(uuidString: "00000000-0000-4000-8000-000000000002")!,
+             title: "Cien años de soledad", author: "Gabriel García Márquez", status: .finished),
+        Book(id: UUID(uuidString: "00000000-0000-4000-8000-000000000003")!,
+             title: "1984", author: "George Orwell")
+    ]
 
     @ObservationIgnored private let storageProvider: BookStorageProvider
     @ObservationIgnored private let registry: PluginRegistry

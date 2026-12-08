@@ -29,6 +29,16 @@ struct BookListViewModelTests {
         #expect(library.books.map(\.title) == ["Don Quijote de la Mancha", "Cien años de soledad", "1984"])
     }
 
+    @Test("Los libros de ejemplo tienen el mismo id al volver a abrir: conservan los datos de los plugins")
+    func sampleBooksKeepTheirID() async {
+        let storage = SpyBookStorage()
+        storage.failsOnLoad = true
+        let first = await makeLibrary(storage: storage)
+        let second = await makeLibrary(storage: storage)
+        #expect(first.books.map(\.id) == second.books.map(\.id))
+        #expect(Set(first.books.map(\.id)).count == 3)
+    }
+
     // MARK: - Cambiar la biblioteca
 
     @Test("Añadir un libro limpia los espacios y exige título")
