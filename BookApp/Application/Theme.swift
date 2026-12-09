@@ -1,5 +1,12 @@
 import SwiftUI
 
+/// Tipo de espaciado compatible con SwiftUI (`CGFloat` en Apple) y SwiftOpenUI (`Int` en Windows y Linux).
+#if os(macOS) || os(iOS)
+typealias LexiSpacing = CGFloat
+#else
+typealias LexiSpacing = Int
+#endif
+
 /// Sistema de diseño de Lexi: paleta, escala de espacios, radios, estilos de texto
 /// y modificadores compartidos entre macOS, Windows y Linux.
 enum LexiTheme {
@@ -75,11 +82,11 @@ enum LexiTheme {
     // MARK: - Espacios y radios
 
     enum Spacing {
-        static let xs: CGFloat = 4
-        static let sm: CGFloat = 8
-        static let md: CGFloat = 12
-        static let lg: CGFloat = 16
-        static let xl: CGFloat = 24
+        static let xs: LexiSpacing = 4
+        static let sm: LexiSpacing = 8
+        static let md: LexiSpacing = 12
+        static let lg: LexiSpacing = 16
+        static let xl: LexiSpacing = 24
     }
 
     enum Radius {
@@ -121,7 +128,7 @@ struct LexiCardModifier: ViewModifier {
     var background: Color = LexiTheme.surface
     var borderColor: Color = LexiTheme.border
     var cornerRadius: CGFloat = LexiTheme.Radius.medium
-    var padding: CGFloat = LexiTheme.Spacing.md
+    var padding: LexiSpacing = LexiTheme.Spacing.md
 
     func body(content: Content) -> some View {
         content
@@ -151,7 +158,7 @@ extension View {
         background: Color = LexiTheme.surface,
         borderColor: Color = LexiTheme.border,
         cornerRadius: CGFloat = LexiTheme.Radius.medium,
-        padding: CGFloat = LexiTheme.Spacing.md
+        padding: LexiSpacing = LexiTheme.Spacing.md
     ) -> some View {
         modifier(LexiCardModifier(
             background: background,
@@ -162,7 +169,7 @@ extension View {
     }
 
     /// Envuelve la vista en una tarjeta clara en crema cálido para controles nativos.
-    func lexiLightCard(padding: CGFloat = LexiTheme.Spacing.lg) -> some View {
+    func lexiLightCard(padding: LexiSpacing = LexiTheme.Spacing.lg) -> some View {
         lexiCard(
             background: LexiTheme.lightSurface,
             borderColor: LexiTheme.lightBorder,
