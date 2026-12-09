@@ -95,7 +95,7 @@ extension NotesPlugin: ViewPlugin {
     var isEnabled: Bool { config.enableNotes }
 
     func bookRowView(for book: Book) -> (some View)? {
-        summary(for: book.id).map { Text($0).bookCaption() }
+        summary(for: book.id).map { Text($0).lexiRowCaption() }
     }
 
     func bookDetailView(for book: Book) -> (some View)? {

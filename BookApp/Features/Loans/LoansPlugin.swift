@@ -89,7 +89,7 @@ extension LoansPlugin: ViewPlugin {
     var isEnabled: Bool { config.enableLoans }
 
     func bookRowView(for book: Book) -> (some View)? {
-        activeLoan(for: book.id).map { Text($0.summary).bookCaption() }
+        activeLoan(for: book.id).map { Text($0.summary).lexiRowCaption() }
     }
 
     func bookDetailView(for book: Book) -> (some View)? {

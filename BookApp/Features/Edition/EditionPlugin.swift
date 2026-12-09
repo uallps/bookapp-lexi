@@ -89,7 +89,7 @@ extension EditionPlugin: ViewPlugin {
     var isEnabled: Bool { config.enableEdition }
 
     func bookRowView(for book: Book) -> (some View)? {
-        edition(for: book.id).summary.map { Text($0).bookCaption() }
+        edition(for: book.id).summary.map { Text($0).lexiRowCaption() }
     }
 
     func bookDetailView(for book: Book) -> (some View)? {
