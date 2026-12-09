@@ -131,4 +131,10 @@ Las dos cumplen `BookStorageProvider`, que es lo único que conoce el ViewModel.
 
 - **Pull request:** un comentario con los paquetes, para probar el cambio sin compilar.
 - **Versión:** `git tag v1.1.0` y `git push origin v1.1.0` publican la release. Si falla un producto, no se publica.
-- **Discord:** avisa del resultado si el repositorio tiene el secreto `DISCORD_WEBHOOK`. Sin él, no envía nada.
+- **Discord:** avisa en el canal del equipo del resultado de cada push a `main` y de cada versión. La dirección del webhook está en el secreto `DISCORD_WEBHOOK`; sin él, no envía nada.
+
+| Todo en verde | Algún producto falla | Versión nueva |
+|---|---|---|
+| ![Aviso en verde](docs/discord/aviso-verde.png) | ![Aviso en rojo](docs/discord/aviso-rojo.png) | ![Aviso de la versión v1.0.0](docs/discord/aviso-version.png) |
+
+El aviso rojo se provocó con un error a propósito en O1 Favoritos, en una rama de prueba: fallan los productos Completa y los demás siguen en verde ([ejecución](https://github.com/uallps/bookapp-lexi/actions/runs/48172372501)).
