@@ -95,7 +95,7 @@ extension FavoritesPlugin: LibraryPlugin {
     var isEnabled: Bool { config.enableFavorites }
 
     func bookRowView(for book: Book) -> (some View)? {
-        isFavorite(book.id) ? Text("★ Favorito").bookCaption() : nil
+        isFavorite(book.id) ? Text("★ Favorito").lexiRowCaption(color: LexiTheme.amber) : nil
     }
 
     func bookDetailView(for book: Book) -> (some View)? {

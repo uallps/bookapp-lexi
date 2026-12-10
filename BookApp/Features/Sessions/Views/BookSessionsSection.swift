@@ -7,7 +7,7 @@ struct BookSessionsSection: View {
     let bookID: UUID
 
     var body: some View {
-        Section(header: Text("Sesiones")) {
+        LexiSection("Sesiones") {
             Text(plugin.summary(for: bookID))
                 .monospacedDigit()
             HStack {
@@ -21,4 +21,16 @@ struct BookSessionsSection: View {
         }
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Sesiones") {
+    let config = PreviewData.config()
+    let progress = ProgressPlugin(config: config, storageProvider: PreviewProgressStorage())
+    BookSessionsSection(
+        plugin: SessionsPlugin(config: config, progress: progress, storage: PreviewData.storage()),
+        bookID: PreviewData.book.id
+    )
+    .lexiPreview()
+}
+#endif
 #endif

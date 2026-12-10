@@ -8,8 +8,8 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var config = config
         let features = PluginRegistry.shared.settingsViews()
-        Form {
-            Section(header: Text("Características")) {
+        LexiScreen(title: "Tus ajustes", subtitle: "Elige qué características usa Lexi", withoutNavigationBar: true) {
+            LexiSection("Características") {
                 ForEach(features) { pluginView in
                     pluginView.view
                 }
@@ -23,7 +23,7 @@ struct SettingsView: View {
             }
 #if canImport(SwiftData)
             // Solo en Apple hay dónde elegir; en Linux y Windows los libros van siempre en JSON.
-            Section(header: Text("Almacenamiento")) {
+            LexiSection("Almacenamiento") {
                 Picker("Guardar los libros en", selection: $config.storageType) {
                     ForEach(StorageType.allCases) { type in
                         Text(type.rawValue).tag(type)
@@ -32,8 +32,18 @@ struct SettingsView: View {
             }
 #endif
         }
-        .bookForm()
         .navigationTitle("Ajustes")
         .fillsScreenOnWindows()
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Ajustes") {
+    NavigationStack {
+        SettingsView()
+    }
+    .environment(PreviewData.config())
+    .frame(width: 700, height: 600)
+    .lexiAppearance()
+}
+#endif

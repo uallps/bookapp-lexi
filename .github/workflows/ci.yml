@@ -31,10 +31,10 @@ jobs:
     container: swift:6.3-noble
     steps:
       - uses: actions/checkout@v4
-      - name: Dependencias (GTK 4, pantalla virtual y clics)
+      - name: Dependencias (GTK 4, pantalla virtual, clics y accesibilidad)
         run: |
           apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libgtk-4-dev libfontconfig-dev xvfb xdotool imagemagick fonts-dejavu
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libgtk-4-dev libfontconfig-dev xvfb xdotool imagemagick fonts-dejavu dbus dbus-x11 at-spi2-core python3-pyatspi
       - name: Compilar
         run: swift build --product BookApp
       - name: Compilar cada producto de la línea
@@ -45,13 +45,15 @@ jobs:
       - name: Pruebas de las características
         run: swift test --traits Completa
       - name: Arrancar y probar la interfaz (producto base)
-        run: bash .github/scripts/linux-ui.sh
+        run: dbus-run-session -- bash .github/scripts/linux-ui.sh
       - name: Arrancar y probar la interfaz (trait Progreso)
-        run: bash .github/scripts/linux-ui.sh Progreso
+        run: dbus-run-session -- bash .github/scripts/linux-ui.sh Progreso
       - name: Arrancar y probar la interfaz (trait Deseos)
-        run: bash .github/scripts/linux-ui.sh Deseos
+        run: dbus-run-session -- bash .github/scripts/linux-ui.sh Deseos
       - name: Usar todas las características a la vez (Completa)
-        run: bash .github/scripts/linux-ui-completa.sh
+        run: dbus-run-session -- bash .github/scripts/linux-ui-completa.sh
+      - name: Capturas de los plugins para el README (docs/plugins-capturas.png)
+        run: dbus-run-session -- bash .github/scripts/linux-plugins-capturas.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

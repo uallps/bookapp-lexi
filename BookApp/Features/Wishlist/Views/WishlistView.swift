@@ -10,31 +10,37 @@ struct WishlistView: View {
     @State private var note = ""
 
     var body: some View {
-        List {
-            Section("Añadir a deseos") {
+        LexiScreen(title: "Tu lista de deseos", subtitle: "Libros que quieres leer más adelante", withoutNavigationBar: true) {
+            LexiSection("Añadir a deseos") {
                 TextField("Título", text: $title)
                 TextField("Autor (opcional)", text: $author)
                 TextField("Nota", text: $note)
                 Button("Añadir deseo", action: addWish)
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .lexiPrimaryButton()
             }
 
-            Section("Libros que quiero leer") {
+            LexiSection("Libros que quiero leer") {
+                if wishlist.items.isEmpty {
+                    Text("Todavía no hay deseos: añade el primero arriba.")
+                        .bookCaption()
+                }
                 ForEach(wishlist.items) { item in
-                    VStack(alignment: .leading, spacing: 8) {
-                        TextField("Título", text: binding(for: item, keyPath: \.title))
-                            .font(.headline)
-                        TextField("Autor", text: binding(for: item, keyPath: \.author))
-                        TextField("Nota", text: binding(for: item, keyPath: \.note))
-                        HStack {
-                            Button("Pasar a la biblioteca") {
-                                wishlist.promote(id: item.id, addBook: addBook)
+                    HStack(alignment: .top, spacing: LexiTheme.Spacing.md) {
+                        BookCoverView(color: LexiTheme.coverColor(for: item.title))
+                        VStack(alignment: .leading, spacing: LexiTheme.Spacing.sm) {
+                            TextField("Título", text: binding(for: item, keyPath: \.title))
+                                .font(.headline)
+                            TextField("Autor", text: binding(for: item, keyPath: \.author))
+                            TextField("Nota", text: binding(for: item, keyPath: \.note))
+                            HStack(spacing: LexiTheme.Spacing.md) {
+                                Button("Pasar a la biblioteca") {
+                                    wishlist.promote(id: item.id, addBook: addBook)
+                                }
+                                Button("Eliminar") { wishlist.remove(id: item.id) }
                             }
-                            Spacer()
-                            Button("Eliminar") { wishlist.remove(id: item.id) }
                         }
                     }
-                    .padding(.vertical, 4)
                 }
             }
         }
@@ -60,4 +66,17 @@ struct WishlistView: View {
         )
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Deseos") {
+    NavigationStack {
+        WishlistView(
+            wishlist: WishlistPlugin(config: PreviewData.config(), fileURL: PreviewData.temporaryFile()),
+            addBook: { _, _ in }
+        )
+    }
+    .frame(width: 700, height: 600)
+    .lexiAppearance()
+}
+#endif
 #endif

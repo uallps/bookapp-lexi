@@ -9,11 +9,11 @@ struct ExportButton: View {
     @Binding var message: String?
 
     var body: some View {
-        VStack(alignment: .leading) {
+        HStack(spacing: LexiTheme.Spacing.md) {
             Button("Exportar") { export() }
             if let message {
                 Text(message)
-                    .bookCaption()
+                    .lexiRowCaption()
             }
         }
     }
@@ -27,4 +27,11 @@ struct ExportButton: View {
         }
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Exportar") {
+    ExportButton(books: PreviewData.books, message: .constant("Exportados 3 libros a books-export.csv"))
+        .lexiPreview()
+}
+#endif
 #endif

@@ -10,11 +10,11 @@ struct ImportButton: View {
     @Binding var message: String?
 
     var body: some View {
-        VStack(alignment: .leading) {
+        HStack(spacing: LexiTheme.Spacing.md) {
             Button("Importar") { importFromDocuments() }
             if let message {
                 Text(message)
-                    .bookCaption()
+                    .lexiRowCaption()
             }
         }
     }
@@ -31,4 +31,11 @@ struct ImportButton: View {
         }
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Importar") {
+    ImportButton(existingBooks: PreviewData.books, addBooks: { _ in }, message: .constant("Importados 2 · Ignorados 1"))
+        .lexiPreview()
+}
+#endif
 #endif

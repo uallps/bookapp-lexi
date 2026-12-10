@@ -29,7 +29,7 @@ function Click-Surface($surface) {
 function Click-FavoritesFilter {
     $count = Get-Controls $w | Where-Object { $_.Text -like "★ *" -and $_.Text -ne "★ Favorito" } | Select-Object -First 1
     if (-not $count) { return $false }
-    $button = Get-Controls $w | Where-Object { $_.Class -eq "SwiftUID2DSurface" -and $_.X -lt $count.X -and
+    $button = Get-Controls $w | Where-Object { $_.Class -eq "SwiftUID2DSurface" -and $_.TabStop -and $_.X -lt $count.X -and
         [math]::Abs(($_.Y + $_.H / 2) - ($count.Y + $count.H / 2)) -lt 20 } | Sort-Object X -Descending | Select-Object -First 1
     return (Click-Surface $button)
 }
@@ -38,7 +38,7 @@ function Click-FavoritesFilter {
 function Click-SessionButton([int]$index) {
     $summary = Get-Controls $w | Where-Object { $_.Text -like "Racha:*" } | Select-Object -First 1
     if (-not $summary) { return $false }
-    $buttons = @(Get-Controls $w | Where-Object { $_.Class -eq "SwiftUID2DSurface" -and
+    $buttons = @(Get-Controls $w | Where-Object { $_.Class -eq "SwiftUID2DSurface" -and $_.TabStop -and
         $_.Y -ge ($summary.Y + $summary.H - 4) -and $_.Y -le ($summary.Y + $summary.H + 40) } | Sort-Object X)
     if ($buttons.Count -le $index) { return $false }
     return (Click-Surface $buttons[$index])

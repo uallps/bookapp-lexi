@@ -9,7 +9,12 @@ Remove-Item (Join-Path $docs "*.json"), (Join-Path $docs "books-*.csv") -ErrorAc
 
 # Espera que se vea un texto, con altura suficiente para leerlo.
 function Assert-Visible([string]$pattern) {
-    $c = Get-Controls $w | Where-Object { $_.Text -like $pattern } | Select-Object -First 1
+    # Tras un cambio la pantalla se vuelve a construir: se espera hasta 8 s a que aparezca.
+    for ($i = 0; $i -lt 16; $i++) {
+        $c = Get-Controls $w | Where-Object { $_.Text -like $pattern } | Select-Object -First 1
+        if ($c -and $c.H -ge 12) { break }
+        Start-Sleep -Milliseconds 500
+    }
     if (-not $c) { throw "No está «$pattern»" }
     if ($c.H -lt 12 -or $c.W -lt 8) { throw "«$pattern» no se ve: mide $($c.W)x$($c.H)" }
 }
@@ -23,9 +28,10 @@ function Click-Sidebar([string]$text) {
     Click-At ($c.X + [int]($c.W / 2)) ($c.Y + [int]($c.H / 2))
 }
 # Los botones con estilo no tienen texto: se buscan por orden, de arriba abajo y de izquierda a derecha,
-# entre los que están a la derecha de la barra lateral y por debajo de $top.
+# entre los que están a la derecha de la barra lateral y por debajo de $top. Las formas (portadas,
+# barras de progreso) usan la misma clase, pero no reciben el foco: los botones sí (WS_TABSTOP).
 function Click-Button([int]$index, [int]$top) {
-    $buttons = @(Get-Controls $w | Where-Object { $_.Class -eq "SwiftUID2DSurface" -and $_.X -gt 255 -and $_.Y -ge $top } | Sort-Object Y, X)
+    $buttons = @(Get-Controls $w | Where-Object { $_.Class -eq "SwiftUID2DSurface" -and $_.TabStop -and $_.X -gt 255 -and $_.Y -ge $top } | Sort-Object Y, X)
     if ($buttons.Count -le $index) { throw "Hay $($buttons.Count) botones; falta el $index" }
     $b = $buttons[$index]
     if ($b.H -lt 12) { throw "El botón $index no se ve: mide $($b.W)x$($b.H)" }
@@ -48,15 +54,17 @@ function Settled-Top([string]$pattern) {
     $y
 }
 
-# Desplaza el detalle hasta que el texto quede dentro de la ventana, con sitio debajo para sus controles.
+# Desplaza la pantalla hasta que el texto quede dentro de la ventana, con sitio debajo para sus controles.
 # Al final del detalle ya no se puede bajar más: basta con que el texto se vea.
 function Show-Text([string]$pattern) {
     $previous = $null
-    for ($i = 0; $i -lt 30; $i++) {
+    for ($i = 0; $i -lt 60; $i++) {
         $y = Settled-Top $pattern
         if ($y -eq $previous -and $y -ge 70 -and $y -lt 660) { return }
         $previous = $y
-        if ($y -gt 520) { Scroll-At 560 400 1 } elseif ($y -lt 70) { Scroll-At 560 400 -1 } else { return }
+        # Lejos, de tres en tres muescas: el detalle completo es largo.
+        $notches = if ($y -gt 900 -or $y -lt -300) { 3 } else { 1 }
+        if ($y -gt 520) { Scroll-At 560 400 $notches } elseif ($y -lt 70) { Scroll-At 560 400 (-$notches) } else { return }
     }
     Snap $w "c-error-desplazamiento"
     throw "No se puede llegar a «$pattern» desplazando el detalle"
@@ -79,7 +87,7 @@ foreach ($setting in "F1: Mostrar progreso de lectura", "F2: Notas y citas", "F3
     Enable-Setting $w $setting
 }
 Snap $w "c-1-ajustes"
-Assert-Visible "Objetivo para*12 libros"
+Show-Text "Meta de lectura"; Assert-Visible "Objetivo para*12 libros"
 Click-Button 1 (Top-Of "Meta de lectura")                     # O3: +1
 Assert-Visible "Objetivo para*13 libros"
 

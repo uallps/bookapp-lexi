@@ -89,7 +89,7 @@ extension RatingsPlugin: ViewPlugin {
     var isEnabled: Bool { config.enableRatings }
 
     func bookRowView(for book: Book) -> (some View)? {
-        rating(for: book.id).map { Text($0.starsText).bookCaption() }
+        rating(for: book.id).map { Text($0.starsText).lexiRowCaption(color: LexiTheme.amber) }
     }
 
     func bookDetailView(for book: Book) -> (some View)? {

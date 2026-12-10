@@ -7,7 +7,7 @@ struct BookCategoriesSection: View {
     let bookID: UUID
 
     var body: some View {
-        Section(header: Text("Categorías")) {
+        LexiSection("Categorías") {
             ForEach(plugin.items) { category in
                 Toggle(category.name, isOn: Binding(
                     get: { plugin.isAssigned(bookID, to: category.id) },
@@ -24,4 +24,14 @@ struct BookCategoriesSection: View {
         }
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Categorías del libro") {
+    BookCategoriesSection(
+        plugin: CategoriesPlugin(config: PreviewData.config(), storage: PreviewData.storage()),
+        bookID: PreviewData.book.id
+    )
+    .lexiPreview()
+}
+#endif
 #endif

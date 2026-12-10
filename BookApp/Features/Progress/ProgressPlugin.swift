@@ -93,7 +93,7 @@ extension ProgressPlugin: ViewPlugin {
     var isEnabled: Bool { config.enableProgress }
 
     func bookRowView(for book: Book) -> (some View)? {
-        progress(for: book.id).map { Text($0.summary).bookCaption() }
+        progress(for: book.id).map { Text($0.summary).lexiRowCaption() }
     }
 
     func bookDetailView(for book: Book) -> (some View)? {

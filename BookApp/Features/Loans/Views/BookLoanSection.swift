@@ -7,7 +7,7 @@ struct BookLoanSection: View {
     let bookID: UUID
 
     var body: some View {
-        Section(header: Text("Préstamo")) {
+        LexiSection("Préstamo") {
             if let loan = plugin.activeLoan(for: bookID) {
                 Text(loan.detail)
                 Button("Marcar devuelto") { plugin.markReturned(bookID) }
@@ -23,4 +23,14 @@ struct BookLoanSection: View {
         }
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Préstamo") {
+    BookLoanSection(
+        plugin: LoansPlugin(config: PreviewData.config(), storage: PreviewData.storage()),
+        bookID: PreviewData.book.id
+    )
+    .lexiPreview()
+}
+#endif
 #endif
