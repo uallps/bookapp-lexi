@@ -20,6 +20,7 @@
 		8589EB2E2E9FF1BD0058A137 /* BookApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BookApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C32E2E9FF1BD0058A137 /* BookApp Progreso.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BookApp Progreso.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		09A0B12E2E9FF1BD0058A137 /* BookApp Edicion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BookApp Edicion.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		11A0B12E2E9FF1BD0058A137 /* BookApp OpenLibrary.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BookApp OpenLibrary.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		04A0B12E2E9FF1BD0058A137 /* BookApp Prestamos.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BookApp Prestamos.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F1F5A02E2E9FF1BD0058A137 /* BookApp Comun.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BookApp Comun.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F5A0B12E2E9FF1BD0058A137 /* BookApp Estadisticas.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BookApp Estadisticas.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -68,6 +69,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		09A0B12B2E9FF1BD0058A137 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		11A0B12B2E9FF1BD0058A137 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -192,6 +200,7 @@
 				8589EB2E2E9FF1BD0058A137 /* BookApp.app */,
 				A1B2C32E2E9FF1BD0058A137 /* BookApp Progreso.app */,
 				09A0B12E2E9FF1BD0058A137 /* BookApp Edicion.app */,
+				11A0B12E2E9FF1BD0058A137 /* BookApp OpenLibrary.app */,
 				04A0B12E2E9FF1BD0058A137 /* BookApp Prestamos.app */,
 				F1F5A02E2E9FF1BD0058A137 /* BookApp Comun.app */,
 				F5A0B12E2E9FF1BD0058A137 /* BookApp Estadisticas.app */,
@@ -279,6 +288,28 @@
 			);
 			productName = BookApp;
 			productReference = 09A0B12E2E9FF1BD0058A137 /* BookApp Edicion.app */;
+			productType = "com.apple.product-type.application";
+		};
+		11A0B12D2E9FF1BD0058A137 /* BookApp OpenLibrary */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 11A0B1392E9FF1BF0058A137 /* Build configuration list for PBXNativeTarget "BookApp OpenLibrary" */;
+			buildPhases = (
+				11A0B12A2E9FF1BD0058A137 /* Sources */,
+				11A0B12B2E9FF1BD0058A137 /* Frameworks */,
+				11A0B12C2E9FF1BD0058A137 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				8589EB302E9FF1BD0058A137 /* BookApp */,
+			);
+			name = "BookApp OpenLibrary";
+			packageProductDependencies = (
+			);
+			productName = BookApp;
+			productReference = 11A0B12E2E9FF1BD0058A137 /* BookApp OpenLibrary.app */;
 			productType = "com.apple.product-type.application";
 		};
 		04A0B12D2E9FF1BD0058A137 /* BookApp Prestamos */ = {
@@ -660,6 +691,7 @@
 				8589EB2D2E9FF1BD0058A137 /* BookApp */,
 				A1B2C32D2E9FF1BD0058A137 /* BookApp Progreso */,
 				09A0B12D2E9FF1BD0058A137 /* BookApp Edicion */,
+				11A0B12D2E9FF1BD0058A137 /* BookApp OpenLibrary */,
 				04A0B12D2E9FF1BD0058A137 /* BookApp Prestamos */,
 				F1F5A02D2E9FF1BD0058A137 /* BookApp Comun */,
 				F5A0B12D2E9FF1BD0058A137 /* BookApp Estadisticas */,
@@ -696,6 +728,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		09A0B12C2E9FF1BD0058A137 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		11A0B12C2E9FF1BD0058A137 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -820,6 +859,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		09A0B12A2E9FF1BD0058A137 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		11A0B12A2E9FF1BD0058A137 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1221,6 +1267,50 @@
 			};
 			name = Debug;
 		};
+		11A0B13A2E9FF1BF0058A137 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = es.ual.BookApp.OpenLibrary;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "OpenLibrary Edicion $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
 		04A0B13A2E9FF1BF0058A137 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1487,6 +1577,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_APP_SANDBOX = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1511,7 +1602,7 @@
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Progreso Notas Categorias Valoraciones Estadisticas Favoritos Deseos Metas Prestamos Edicion Sesiones Busqueda Exportar Importar FechasLectura $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Progreso Notas Categorias Valoraciones Estadisticas Favoritos Deseos Metas Prestamos Edicion Sesiones Busqueda Exportar Importar FechasLectura OpenLibrary $(inherited)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1727,6 +1818,50 @@
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Edicion $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+		11A0B13B2E9FF1BF0058A137 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = es.ual.BookApp.OpenLibrary;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "OpenLibrary Edicion $(inherited)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -2003,6 +2138,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_APP_SANDBOX = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -2027,7 +2163,7 @@
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Progreso Notas Categorias Valoraciones Estadisticas Favoritos Deseos Metas Prestamos Edicion Sesiones Busqueda Exportar Importar FechasLectura $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Progreso Notas Categorias Valoraciones Estadisticas Favoritos Deseos Metas Prestamos Edicion Sesiones Busqueda Exportar Importar FechasLectura OpenLibrary $(inherited)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -2676,6 +2812,15 @@
 			buildConfigurations = (
 				09A0B13A2E9FF1BF0058A137 /* Debug */,
 				09A0B13B2E9FF1BF0058A137 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		11A0B1392E9FF1BF0058A137 /* Build configuration list for PBXNativeTarget "BookApp OpenLibrary" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				11A0B13A2E9FF1BF0058A137 /* Debug */,
+				11A0B13B2E9FF1BF0058A137 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

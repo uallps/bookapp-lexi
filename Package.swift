@@ -42,6 +42,9 @@ let package = Package(
         // O5 requiere F1: activar Sesiones activa también Progreso.
         .trait(name: "Sesiones", description: "Característica O5: sesiones de lectura y racha (requiere F1)",
                enabledTraits: ["Progreso"]),
+        // Open Library requiere O9: activar OpenLibrary activa también Edicion.
+        .trait(name: "OpenLibrary", description: "Sesión 11: completar los datos por ISBN con Open Library (requiere O9)",
+               enabledTraits: ["Edicion"]),
         // Producto común: las cinco características comunes (F1–F5).
         .trait(name: "Comun", description: "Características comunes F1 a F5", enabledTraits: [
             "Progreso",
@@ -63,6 +66,7 @@ let package = Package(
             "Importar",
             "Favoritos",
             "Sesiones",
+            "OpenLibrary",
         ]),
     ],
     dependencies: [

@@ -32,6 +32,9 @@ final class SpyPlugin: DataPlugin, StatusPlugin {
     let name = "Espía"
     private(set) var events: [String] = []
 
+    init() {}
+    convenience init(context: PluginContext) { self.init() }
+
     func willDeleteBook(_ book: Book) { events.append("antes de borrar «\(book.title)»") }
     func didDeleteBook(id: UUID) { events.append("después de borrar") }
     func didChangeStatus(of book: Book, to status: ReadingStatus) { events.append("«\(book.title)» pasa a \(status.rawValue)") }

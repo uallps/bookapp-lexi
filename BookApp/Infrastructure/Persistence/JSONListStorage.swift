@@ -2,7 +2,7 @@ import Foundation
 
 /// Guarda una lista de elementos en un fichero JSON de la carpeta Documentos.
 /// Es el almacenamiento de los plugins: cada característica usa su propio fichero
-/// (`favorites.json`, `sessions.json`...) y nunca toca `books.json`.
+/// (un archivo por plugin) y nunca toca `books.json`.
 struct JSONListStorage<Item: Codable> {
     let fileURL: URL
 

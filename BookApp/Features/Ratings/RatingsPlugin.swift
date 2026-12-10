@@ -6,6 +6,9 @@ import Observation
 /// y, como plugin de datos, la borra cuando se borra el libro.
 @Observable
 final class RatingsPlugin: DataPlugin {
+    /// Clave de su interruptor en Ajustes. La guarda `AppConfig` sin saber de quién es.
+    static let settingKey = "enableRatings"
+
     let name = "Valoraciones y reseñas"
 
     /// Las valoraciones guardadas. Cada cambio se guarda.
@@ -16,6 +19,11 @@ final class RatingsPlugin: DataPlugin {
     @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storage: JSONListStorage<BookRating>
     @ObservationIgnored private var loaded = false
+
+    /// El que usa el registro al cargar el manifiesto.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
 
     /// Por defecto guarda en ratings.json; en pruebas se le pasa otro fichero.
     init(config: AppConfig, storage: JSONListStorage<BookRating>? = nil) {
@@ -86,7 +94,7 @@ final class RatingsPlugin: DataPlugin {
 // MARK: - ViewPlugin: las vistas que aporta
 
 extension RatingsPlugin: ViewPlugin {
-    var isEnabled: Bool { config.enableRatings }
+    var isEnabled: Bool { config.isOn(Self.settingKey) }
 
     func bookRowView(for book: Book) -> (some View)? {
         rating(for: book.id).map { Text($0.starsText).lexiRowCaption(color: LexiTheme.amber) }
@@ -98,7 +106,7 @@ extension RatingsPlugin: ViewPlugin {
     }
 
     func settingsView() -> some View {
-        Toggle("F4: Valoraciones", isOn: config.binding(\.enableRatings))
+        Toggle("F4: Valoraciones", isOn: config.binding(forKey: Self.settingKey))
     }
 }
 #endif

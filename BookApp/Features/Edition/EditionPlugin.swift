@@ -6,6 +6,9 @@ import Observation
 /// y, como plugin de datos, los borra cuando se borra el libro.
 @Observable
 final class EditionPlugin: DataPlugin {
+    /// Clave de su interruptor en Ajustes. La guarda `AppConfig` sin saber de quién es.
+    static let settingKey = "enableEdition"
+
     let name = "Datos de edición"
 
     /// Los datos guardados, como mucho uno por libro. Cada cambio se guarda.
@@ -16,6 +19,11 @@ final class EditionPlugin: DataPlugin {
     @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storage: JSONListStorage<EditionInfo>
     @ObservationIgnored private var loaded = false
+
+    /// El que usa el registro al cargar el manifiesto.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
 
     /// Por defecto guarda en editions.json; en pruebas se le pasa otro fichero.
     init(config: AppConfig, storage: JSONListStorage<EditionInfo>? = nil) {
@@ -86,7 +94,7 @@ final class EditionPlugin: DataPlugin {
 // MARK: - ViewPlugin: las vistas que aporta
 
 extension EditionPlugin: ViewPlugin {
-    var isEnabled: Bool { config.enableEdition }
+    var isEnabled: Bool { config.isOn(Self.settingKey) }
 
     func bookRowView(for book: Book) -> (some View)? {
         edition(for: book.id).summary.map { Text($0).lexiRowCaption() }
@@ -98,7 +106,7 @@ extension EditionPlugin: ViewPlugin {
     }
 
     func settingsView() -> some View {
-        Toggle("O9: Datos de edición", isOn: config.binding(\.enableEdition))
+        Toggle("O9: Datos de edición", isOn: config.binding(forKey: Self.settingKey))
     }
 }
 #endif

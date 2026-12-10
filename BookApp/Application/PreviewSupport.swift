@@ -54,26 +54,4 @@ final class PreviewBookStorage: BookStorageProvider {
     func loadBooks() async throws -> [Book] { stored }
     func saveBooks(books: [Book]) async throws { stored = books }
 }
-
-#if Progreso
-/// Progreso de las vistas previas, en memoria.
-final class PreviewProgressStorage: ProgressStorageProvider {
-    private var stored: [BookProgress]
-
-    init(_ stored: [BookProgress] = []) { self.stored = stored }
-
-    func loadProgress() async throws -> [BookProgress] { stored }
-    func saveProgress(_ progress: [BookProgress]) async throws { stored = progress }
-}
-#endif
-
-#if FechasLectura
-/// Fechas de lectura de las vistas previas, en memoria.
-final class PreviewReadingDatesStorage: ReadingDatesStorageProvider {
-    private var stored: [ReadingDates] = []
-
-    func loadDates() async throws -> [ReadingDates] { stored }
-    func saveDates(_ dates: [ReadingDates]) async throws { stored = dates }
-}
-#endif
 #endif

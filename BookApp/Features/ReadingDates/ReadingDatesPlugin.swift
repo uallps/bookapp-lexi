@@ -7,6 +7,9 @@ import Observation
 /// Cumple DataPlugin (para limpiar al borrar) y StatusPlugin (para registrar fechas).
 @Observable
 final class ReadingDatesPlugin: DataPlugin, StatusPlugin {
+    /// Clave de su interruptor en Ajustes. La guarda `AppConfig` sin saber de quién es.
+    static let settingKey = "enableReadingDates"
+
     let name = "Fechas de lectura"
 
     /// Las fechas guardadas. Cada cambio se guarda.
@@ -17,6 +20,11 @@ final class ReadingDatesPlugin: DataPlugin, StatusPlugin {
     @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storageProvider: ReadingDatesStorageProvider
     @ObservationIgnored private var loaded = false
+
+    /// El que usa el registro al cargar el manifiesto.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
 
     init(config: AppConfig, storageProvider: ReadingDatesStorageProvider = JSONReadingDatesStorageProvider()) {
         self.config = config
@@ -104,7 +112,7 @@ final class ReadingDatesPlugin: DataPlugin, StatusPlugin {
 // MARK: - ViewPlugin: las vistas que aporta
 
 extension ReadingDatesPlugin: ViewPlugin {
-    var isEnabled: Bool { config.enableReadingDates }
+    var isEnabled: Bool { config.isOn(Self.settingKey) }
 
     func bookDetailView(for book: Book) -> (some View)? {
         BookDatesSection(plugin: self, bookID: book.id)
@@ -112,7 +120,7 @@ extension ReadingDatesPlugin: ViewPlugin {
     }
 
     func settingsView() -> some View {
-        Toggle("O10: Mostrar fechas de lectura", isOn: config.binding(\.enableReadingDates))
+        Toggle("O10: Mostrar fechas de lectura", isOn: config.binding(forKey: Self.settingKey))
     }
 }
 #endif

@@ -59,7 +59,7 @@ final class BookListViewModel: BookLibrary {
         books.append(Book(title: "Libro de ejemplo", author: "Autor desconocido"))
     }
 
-    /// Añade un libro con los datos proporcionados (por ejemplo, desde Lista de deseos).
+    /// Añade un libro con los datos proporcionados (por ejemplo, desde un plugin).
     func addBook(title: String, author: String) {
         let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanTitle.isEmpty else { return }

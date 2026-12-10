@@ -70,7 +70,7 @@ struct BookListView: View {
                 .foregroundColor(LexiTheme.textPrimary)
             Text(viewModel.books.isEmpty
                  ? "Pulsa «Añadir libro» para empezar."
-                 : "Cambia la búsqueda o los filtros para ver más libros.")
+                 : "Cambia los filtros para ver más libros.")
                 .lexiRowCaption()
         }
         .lexiCard()

@@ -33,9 +33,11 @@ struct BookStorageTests {
         defer { defaults.removePersistentDomain(forName: suite) }
 
         let config = AppConfig(defaults: defaults)
-        #expect(!config.enableProgress)
-        config.binding(\.enableProgress).wrappedValue = true
-        #expect(AppConfig(defaults: defaults).enableProgress)
-        #expect(!AppConfig(defaults: defaults).enableNotes)
+        // Las claves son de los plugins: la configuración guarda cualquiera sin conocerla.
+        #expect(!config.isOn("enableUna"))
+        config.binding(forKey: "enableUna").wrappedValue = true
+        #expect(config.isOn("enableUna"))
+        #expect(AppConfig(defaults: defaults).isOn("enableUna"))
+        #expect(!AppConfig(defaults: defaults).isOn("enableOtra"))
     }
 }

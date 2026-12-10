@@ -6,6 +6,9 @@ import Observation
 /// y, como plugin de datos, borra las de un libro cuando se borra el libro.
 @Observable
 final class NotesPlugin: DataPlugin {
+    /// Clave de su interruptor en Ajustes. La guarda `AppConfig` sin saber de quién es.
+    static let settingKey = "enableNotes"
+
     let name = "Notas y citas"
 
     /// Las anotaciones guardadas, en el orden en que se crearon. Cada cambio se guarda.
@@ -16,6 +19,11 @@ final class NotesPlugin: DataPlugin {
     @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storage: JSONListStorage<BookNote>
     @ObservationIgnored private var loaded = false
+
+    /// El que usa el registro al cargar el manifiesto.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
 
     /// Por defecto guarda en notes.json; en pruebas se le pasa otro fichero.
     init(config: AppConfig, storage: JSONListStorage<BookNote>? = nil) {
@@ -92,7 +100,7 @@ final class NotesPlugin: DataPlugin {
 // MARK: - ViewPlugin: las vistas que aporta
 
 extension NotesPlugin: ViewPlugin {
-    var isEnabled: Bool { config.enableNotes }
+    var isEnabled: Bool { config.isOn(Self.settingKey) }
 
     func bookRowView(for book: Book) -> (some View)? {
         summary(for: book.id).map { Text($0).lexiRowCaption() }
@@ -104,7 +112,7 @@ extension NotesPlugin: ViewPlugin {
     }
 
     func settingsView() -> some View {
-        Toggle("F2: Notas y citas", isOn: config.binding(\.enableNotes))
+        Toggle("F2: Notas y citas", isOn: config.binding(forKey: Self.settingKey))
     }
 }
 #endif

@@ -5,6 +5,9 @@ import Observation
 /// Mantiene una meta por año en goals.json. No depende de la biblioteca ni modifica Book.
 @Observable
 final class GoalsPlugin: FeaturePlugin {
+    /// Clave de su interruptor en Ajustes. La guarda `AppConfig` sin saber de quién es.
+    static let settingKey = "enableGoals"
+
     let name = "Metas de lectura"
 
     private(set) var goals: [ReadingGoal] = [] {
@@ -13,6 +16,11 @@ final class GoalsPlugin: FeaturePlugin {
 
     @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let fileURL: URL
+
+    /// El que usa el registro al cargar el manifiesto.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
 
     /// Por defecto guarda en goals.json; en pruebas se le pasa otro fichero.
     init(config: AppConfig, fileURL: URL? = nil) {
@@ -57,7 +65,7 @@ final class GoalsPlugin: FeaturePlugin {
 // MARK: - LibraryPlugin: las vistas que aporta
 
 extension GoalsPlugin: LibraryPlugin {
-    var isEnabled: Bool { config.enableGoals }
+    var isEnabled: Bool { config.isOn(Self.settingKey) }
 
     var libraryPlace: LibraryPlace { .summary }
 
@@ -69,7 +77,7 @@ extension GoalsPlugin: LibraryPlugin {
     }
 
     func settingsView() -> some View {
-        Toggle("O3: Mostrar meta de lectura", isOn: config.binding(\.enableGoals))
+        Toggle("O3: Mostrar meta de lectura", isOn: config.binding(forKey: Self.settingKey))
     }
 
     func settingsSection() -> (some View)? {

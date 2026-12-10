@@ -8,11 +8,68 @@ final class PluginRegistry {
     /// Los plugins registrados, en el orden en que se registraron.
     private(set) var plugins: [FeaturePlugin] = []
 
-    /// Añade un plugin. Registrar dos veces el mismo no hace nada.
+    /// No es privado: cada prueba crea su propio registro vacío y no comparte
+    /// los plugins con las demás pruebas ni con la app.
+    init() {}
+
+    /// Añade un plugin ya creado. Registrar dos veces el mismo no hace nada.
     func register(_ plugin: FeaturePlugin) {
         guard !plugins.contains(where: { $0 === plugin }) else { return }
         plugins.append(plugin)
         print("Plugin registrado: \(plugin.name)")
+    }
+
+    // MARK: - Carga del manifiesto
+
+    /// Crea y registra los plugins de un producto a partir de sus tipos (el manifiesto),
+    /// en el orden que da `creationOrder(of:)`. Si el producto no es válido, no crea ninguno.
+    func load(_ manifest: [any FeaturePlugin.Type], config: AppConfig) throws {
+        let context = PluginContext(config: config, registry: self)
+        for pluginType in try Self.creationOrder(of: manifest) where !isLoaded(pluginType) {
+            register(pluginType.init(context: context))
+        }
+    }
+
+    /// El orden en que hay que crear los plugins de un manifiesto, sin crear ninguno.
+    /// Primero comprueba que el producto es válido: cada plugin tiene los que requiere.
+    /// Después ordena: un plugin va detrás de los que requiere y, si no, en el orden del manifiesto.
+    static func creationOrder(of manifest: [any FeaturePlugin.Type]) throws -> [any FeaturePlugin.Type] {
+        // 1. Cada plugin requerido tiene que estar en el manifiesto.
+        for pluginType in manifest {
+            for required in pluginType.requires where !manifest.contains(where: { $0 == required }) {
+                throw PluginError.missingRequirement(plugin: "\(pluginType)", requires: "\(required)")
+            }
+        }
+
+        // 2. En cada vuelta pasa al orden el primer plugin cuyos requeridos ya están en él.
+        var order: [any FeaturePlugin.Type] = []
+        var pending = manifest
+        while !pending.isEmpty {
+            let ready = pending.firstIndex { pluginType in
+                pluginType.requires.allSatisfy { required in order.contains { $0 == required } }
+            }
+            guard let index = ready else {
+                // Quedan plugins, pero todos esperan a otro: se requieren en círculo.
+                throw PluginError.circularRequirement(plugins: pending.map { "\($0)" })
+            }
+            let pluginType = pending.remove(at: index)
+            // Un tipo repetido en el manifiesto se crea una sola vez.
+            if !order.contains(where: { $0 == pluginType }) {
+                order.append(pluginType)
+            }
+        }
+        return order
+    }
+
+    /// Si ya hay un plugin de ese tipo.
+    private func isLoaded(_ pluginType: any FeaturePlugin.Type) -> Bool {
+        plugins.contains { type(of: $0) == pluginType }
+    }
+
+    /// El plugin registrado de un tipo, si lo hay. Así un plugin llega a otro del que
+    /// depende sin que ninguno de los dos pase por el núcleo.
+    func plugin<P: FeaturePlugin>(_ type: P.Type) -> P? {
+        plugins.lazy.compactMap { $0 as? P }.first
     }
 
     // MARK: - DataPlugin: aviso al borrar un libro
