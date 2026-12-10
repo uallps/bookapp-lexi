@@ -52,6 +52,25 @@ Base, Comun y Completa son los productos que se publican. Además, cada caracter
 
 La variabilidad se decide en dos momentos: **al compilar**, con un trait de `Package.swift` o un target de Xcode (`#if Progreso`), y **al ejecutar**, con los interruptores de Ajustes (`AppConfig`).
 
+## Diseño
+
+La interfaz sigue el prototipo de la actividad 1: fondo verde oscuro, títulos con serifa, ámbar para lo importante y tarjetas claras para los datos. Todo sale de `Application/Theme.swift`; las vistas no escriben colores ni medidas sueltas.
+
+| Pieza | Qué es |
+|---|---|
+| `LexiTheme` | Colores (fondo, superficies, ámbar, estados), espaciados, radios y la portada de color de cada libro |
+| `LexiScreen` | Pantalla con antetítulo y título grande: Tu estantería, Ficha del libro, Tu lista de deseos, Tus ajustes |
+| `LexiSection` | Título de sección y panel con sus controles; sustituye a las secciones de formulario |
+| `lexiCard`, `LexiProgressBar`, `StatusBadgeView`, `BookCoverView` | Tarjeta, barra de progreso, etiqueta de estado y portada |
+
+En Mac la app va en modo oscuro con acento ámbar. SwiftOpenUI no tiene modo oscuro en Windows ni en Linux: allí los controles del sistema son claros, así que van sobre paneles crema para que se lean bien. Cada vista tiene su `#Preview` en Xcode, con datos de ejemplo (`PreviewSupport.swift`) que no tocan los de la app.
+
+Antes y después, con la lista y el detalle de Completa:
+
+| Mac | Windows | Linux |
+|---|---|---|
+| ![Mac](docs/rediseno/antes-despues-mac.png) | ![Windows](docs/rediseno/antes-despues-windows.png) | ![Linux](docs/rediseno/antes-despues-linux.png) |
+
 ## Compilar y ejecutar
 
 El mismo código de `BookApp/` funciona en los tres sistemas. En Mac usa el SwiftUI de Apple. En Linux y Windows, `Package.swift` añade un módulo `SwiftUI` (carpeta `Compat/`) que reexporta [SwiftOpenUI](https://github.com/uallps/SwiftOpenUI), con GTK 4 o Win32.
@@ -75,6 +94,8 @@ swift test --traits Completa    # todas
 ```
 
 En Xcode, `Cmd+U` con el scheme `BookApp` ejecuta las del producto Base. Las pruebas de cada característica van dentro de su `#if`, usan dobles (`TestDoubles.swift`) y no tocan los datos del usuario. Cada plugin de datos tiene una prueba de integración: al borrar un libro en el ViewModel, el plugin borra lo suyo.
+
+Las pruebas de interfaz (`.github/scripts`) buscan cada control por su nombre o por la sección en la que está, con la accesibilidad del sistema (AT-SPI en Linux, la de macOS en Mac y las ventanas de Win32 en Windows): no dependen de posiciones en pantalla y comprueban en los ficheros que cada cambio se guarda.
 
 ## Arquitectura
 
@@ -126,7 +147,7 @@ Las dos cumplen `BookStorageProvider`, que es lo único que conoce el ViewModel.
 
 | Workflow | Cuándo | Qué hace |
 |---|---|---|
-| `ci.yml` | En cada push a una rama | Compila todas las variantes, usa la app en los tres sistemas y guarda capturas |
+| `ci.yml` | En cada push a una rama | Compila todas las variantes, usa la app en los tres sistemas y guarda capturas (también `docs/plugins-capturas.png`) |
 | `productos.yml` | En `main`, en cada pull request y en cada etiqueta `v*` | Prueba y empaqueta Base, Comun y Completa en los tres sistemas |
 
 - **Pull request:** un comentario con los paquetes, para probar el cambio sin compilar.
