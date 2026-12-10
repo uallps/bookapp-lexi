@@ -8,16 +8,22 @@ struct BookApp: App {
     @State private var selection: String? = "libros"
 
     /// Los plugins se crean y se registran una sola vez, al arrancar la app.
+    /// La app no nombra ninguno: le pasa al registro el manifiesto del producto.
+    /// Un producto mal configurado (un plugin sin los que requiere) no arranca.
     init() {
         let config = AppConfig()
-        AppPlugins.register(in: .shared, config: config)
+        do {
+            try PluginRegistry.shared.load(PluginManifest.plugins, config: config)
+        } catch {
+            fatalError("Producto no válido: \(error)")
+        }
         _config = State(wrappedValue: config)
         _bookViewModel = State(wrappedValue: BookListViewModel(storageProvider: config.storageType.makeProvider()))
     }
 
     var body: some Scene {
         WindowGroup {
-            // Las pantallas de los plugins activos (por ejemplo, Deseos).
+            // Las pantallas de los plugins activos.
             let screens = PluginRegistry.shared.screens(for: bookViewModel)
 #if os(iOS)
             TabView {

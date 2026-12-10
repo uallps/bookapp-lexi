@@ -6,6 +6,9 @@ import Observation
 /// y, como plugin de datos, lo borra cuando se borra el libro.
 @Observable
 final class LoansPlugin: DataPlugin {
+    /// Clave de su interruptor en Ajustes. La guarda `AppConfig` sin saber de quién es.
+    static let settingKey = "enableLoans"
+
     let name = "Préstamos"
 
     /// Los préstamos guardados, uno por libro. Cada cambio se guarda.
@@ -19,6 +22,11 @@ final class LoansPlugin: DataPlugin {
     @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storage: JSONListStorage<Loan>
     @ObservationIgnored private var loaded = false
+
+    /// El que usa el registro al cargar el manifiesto.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
 
     /// Por defecto guarda en loans.json; en pruebas se le pasa otro fichero.
     init(config: AppConfig, storage: JSONListStorage<Loan>? = nil) {
@@ -86,7 +94,7 @@ final class LoansPlugin: DataPlugin {
 // MARK: - ViewPlugin: las vistas que aporta
 
 extension LoansPlugin: ViewPlugin {
-    var isEnabled: Bool { config.enableLoans }
+    var isEnabled: Bool { config.isOn(Self.settingKey) }
 
     func bookRowView(for book: Book) -> (some View)? {
         activeLoan(for: book.id).map { Text($0.summary).lexiRowCaption() }
@@ -98,7 +106,7 @@ extension LoansPlugin: ViewPlugin {
     }
 
     func settingsView() -> some View {
-        Toggle("O4: Préstamos", isOn: config.binding(\.enableLoans))
+        Toggle("O4: Préstamos", isOn: config.binding(forKey: Self.settingKey))
     }
 }
 #endif

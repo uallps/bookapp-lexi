@@ -6,6 +6,9 @@ import Observation
 /// la lista si se pide y, como plugin de datos, olvida el favorito cuando se borra el libro.
 @Observable
 final class FavoritesPlugin: DataPlugin {
+    /// Clave de su interruptor en Ajustes. La guarda `AppConfig` sin saber de quién es.
+    static let settingKey = "enableFavorites"
+
     let name = "Favoritos"
 
     /// Los favoritos guardados. Cada cambio se guarda.
@@ -19,6 +22,11 @@ final class FavoritesPlugin: DataPlugin {
     @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storage: JSONListStorage<FavoriteBook>
     @ObservationIgnored private var loaded = false
+
+    /// El que usa el registro al cargar el manifiesto.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
 
     /// Por defecto guarda en favorites.json; en pruebas se le pasa otro fichero.
     init(config: AppConfig, storage: JSONListStorage<FavoriteBook>? = nil) {
@@ -92,7 +100,7 @@ final class FavoritesPlugin: DataPlugin {
 // MARK: - LibraryPlugin: las vistas que aporta
 
 extension FavoritesPlugin: LibraryPlugin {
-    var isEnabled: Bool { config.enableFavorites }
+    var isEnabled: Bool { config.isOn(Self.settingKey) }
 
     func bookRowView(for book: Book) -> (some View)? {
         isFavorite(book.id) ? Text("★ Favorito").lexiRowCaption(color: LexiTheme.amber) : nil
@@ -115,7 +123,7 @@ extension FavoritesPlugin: LibraryPlugin {
     }
 
     func settingsView() -> some View {
-        Toggle("O1: Favoritos", isOn: config.binding(\.enableFavorites))
+        Toggle("O1: Favoritos", isOn: config.binding(forKey: Self.settingKey))
     }
 }
 #endif

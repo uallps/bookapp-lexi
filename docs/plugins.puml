@@ -10,7 +10,13 @@ skinparam ranksep 45
 hide empty members
 
 interface FeaturePlugin {
+  {static} requires: [FeaturePlugin.Type]
+  init(context: PluginContext)
   name: String
+}
+class PluginContext <<struct>> {
+  config: AppConfig
+  plugin(type) -> Plugin?
 }
 interface DataPlugin {
   willDeleteBook(book)
@@ -42,6 +48,9 @@ interface BookLibrary {
   addBooks(books)
 }
 class PluginRegistry <<Singleton>> {
+  load(manifest, config:) throws
+  {static} creationOrder(of: manifest) throws
+  plugin(type) -> Plugin?
   register(plugin)
   notifyBookWillBeDeleted(book)
   notifyBookDidDelete(id:)
@@ -57,8 +66,8 @@ class PluginRegistry <<Singleton>> {
 
 class BookListViewModel
 class "BookApp, BookListView, BookRowView,\nBookDetailView, SettingsView" as Views
-class AppPlugins <<enum>> {
-  {static} register(in:config:)
+class PluginManifest <<enum>> {
+  {static} plugins: [FeaturePlugin.Type]
 }
 
 ' Plugins de las características
@@ -67,6 +76,11 @@ class "Categories, Favorites" as DataLibrary
 class ReadingDatesPlugin
 class "Statistics, Goals,\nSearch, Export, Import" as Library
 class WishlistPlugin
+class OpenLibraryPlugin
+interface BookLookupService {
+  book(isbn:) async throws -> OpenLibraryBook?
+}
+class OpenLibraryService
 
 FeaturePlugin <|-- DataPlugin
 FeaturePlugin <|-- StatusPlugin
@@ -77,7 +91,8 @@ ViewPlugin <|-- ScreenPlugin
 PluginRegistry o-- "*" FeaturePlugin
 BookListViewModel ..> PluginRegistry : avisa
 Views ..> PluginRegistry : pide vistas
-AppPlugins ..> PluginRegistry : registra
+PluginManifest ..> PluginRegistry : tipos de los plugins
+PluginRegistry ..> PluginContext : crea cada plugin con
 BookLibrary <|.. BookListViewModel
 
 DataPlugin <|.. Data
@@ -89,4 +104,8 @@ StatusPlugin <|.. ReadingDatesPlugin
 ViewPlugin <|.. ReadingDatesPlugin
 LibraryPlugin <|.. Library
 ScreenPlugin <|.. WishlistPlugin
+ViewPlugin <|.. OpenLibraryPlugin
+OpenLibraryPlugin ..> Data : requires EditionPlugin
+OpenLibraryPlugin --> BookLookupService
+BookLookupService <|.. OpenLibraryService : URLSession
 @enduml

@@ -77,7 +77,7 @@ enum LexiTheme {
         coverPalette[stableIndex(for: id.uuidString, count: coverPalette.count)]
     }
 
-    /// Color fijo para un título (deseos, que aún no son libros).
+    /// Color fijo para un título (algo que aún no es un libro de la biblioteca).
     static func coverColor(for title: String) -> Color {
         coverPalette[stableIndex(for: title, count: coverPalette.count)]
     }
@@ -116,7 +116,7 @@ extension Font {
     static let lexiLargeTitle = Font.system(size: 28, weight: .bold, design: .serif)
     /// Título de una sección o de una tarjeta.
     static let lexiTitle = Font.system(size: 18, weight: .bold, design: .serif)
-    /// Cifras destacadas (estadísticas).
+    /// Cifras destacadas.
     static let lexiNumber = Font.system(size: 24, weight: .bold, design: .serif)
 }
 
@@ -216,7 +216,7 @@ extension View {
 struct LexiScreen<Content: View>: View {
     let title: String
     var subtitle: String? = nil
-    /// Si la pantalla va sin barra de navegación encima (Deseos, Ajustes): en Windows ocupa más alto.
+    /// Si la pantalla va sin barra de navegación encima (Ajustes y las pantallas de los plugins): en Windows ocupa más alto.
     var withoutNavigationBar = false
     @ViewBuilder let content: Content
 

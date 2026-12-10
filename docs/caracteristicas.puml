@@ -34,6 +34,7 @@ rectangle "O7 Exportar a CSV" as O7
 rectangle "O8 Importar desde CSV" as O8
 rectangle "O9 Datos de edición" as O9
 rectangle "O10 Fechas de lectura" as O10
+rectangle "S11 Open Library\n(completar por ISBN)" as S11
 
 App --@ Core
 Core --@ Title
@@ -61,12 +62,15 @@ App --0 O7
 App --0 O8
 App --0 O9
 App --0 O10
+App --0 S11
 
 O5 .[norank].> F1 : requiere
+S11 .[norank].> O9 : requiere
 
 legend right
   ● obligatoria   ○ opcional
   Persistencia: grupo alternativo (exactamente una)
   SwiftData solo existe en macOS e iOS
+  S11 consulta una API por internet (Open Library)
 endlegend
 @enduml

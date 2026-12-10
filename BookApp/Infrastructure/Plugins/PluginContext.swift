@@ -1,0 +1,14 @@
+/// Lo que el registro entrega a cada plugin al crearlo: la configuración de la app
+/// y la forma de pedir los plugins de los que depende.
+struct PluginContext {
+    /// Los ajustes de la app.
+    let config: AppConfig
+    /// El registro que está creando el plugin.
+    let registry: PluginRegistry
+
+    /// Un plugin ya creado, por su tipo. El registro crea antes los plugins requeridos,
+    /// así que un plugin siempre encuentra aquí los que ha declarado en `requires`.
+    func plugin<P: FeaturePlugin>(_ type: P.Type) -> P? {
+        registry.plugin(type)
+    }
+}

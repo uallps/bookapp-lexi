@@ -14,6 +14,10 @@ private final class SamplePlugin: LibraryPlugin, ScreenPlugin {
         libraryPlace = place
     }
 
+    convenience init(context: PluginContext) {
+        self.init()
+    }
+
     let screenTitle = "Pantalla"
     let screenIcon = "star"
 

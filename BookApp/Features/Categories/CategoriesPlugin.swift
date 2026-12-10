@@ -6,6 +6,9 @@ import Observation
 /// por categoría y, como plugin de datos, desasigna un libro cuando se borra.
 @Observable
 final class CategoriesPlugin: DataPlugin {
+    /// Clave de su interruptor en Ajustes. La guarda `AppConfig` sin saber de quién es.
+    static let settingKey = "enableCategories"
+
     let name = "Categorías"
 
     /// Las categorías guardadas, por orden alfabético. Cada cambio se guarda.
@@ -22,6 +25,11 @@ final class CategoriesPlugin: DataPlugin {
     @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storage: JSONListStorage<BookCategory>
     @ObservationIgnored private var loaded = false
+
+    /// El que usa el registro al cargar el manifiesto.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
 
     /// Por defecto guarda en categories.json; en pruebas se le pasa otro fichero.
     init(config: AppConfig, storage: JSONListStorage<BookCategory>? = nil) {
@@ -138,7 +146,7 @@ final class CategoriesPlugin: DataPlugin {
 // MARK: - LibraryPlugin: las vistas que aporta
 
 extension CategoriesPlugin: LibraryPlugin {
-    var isEnabled: Bool { config.enableCategories }
+    var isEnabled: Bool { config.isOn(Self.settingKey) }
 
     func bookRowView(for book: Book) -> (some View)? {
         summary(for: book.id).map { Text($0).lexiRowCaption() }
@@ -161,7 +169,7 @@ extension CategoriesPlugin: LibraryPlugin {
     }
 
     func settingsView() -> some View {
-        Toggle("F3: Categorías", isOn: config.binding(\.enableCategories))
+        Toggle("F3: Categorías", isOn: config.binding(forKey: Self.settingKey))
     }
 
     func settingsSection() -> (some View)? {

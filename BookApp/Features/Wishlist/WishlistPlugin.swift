@@ -5,6 +5,9 @@ import Observation
 /// Datos persistentes de la lista de deseos, independientes de la biblioteca.
 @Observable
 final class WishlistPlugin: FeaturePlugin {
+    /// Clave de su interruptor en Ajustes. La guarda `AppConfig` sin saber de quién es.
+    static let settingKey = "enableWishlist"
+
     let name = "Lista de deseos"
 
     private(set) var items: [WishItem] = [] {
@@ -13,6 +16,11 @@ final class WishlistPlugin: FeaturePlugin {
 
     @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let fileURL: URL
+
+    /// El que usa el registro al cargar el manifiesto.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
 
     /// Por defecto guarda en wishlist.json; en pruebas se le pasa otro fichero.
     init(config: AppConfig, fileURL: URL? = nil) {
@@ -70,7 +78,7 @@ final class WishlistPlugin: FeaturePlugin {
 // MARK: - ScreenPlugin: las vistas que aporta
 
 extension WishlistPlugin: ScreenPlugin {
-    var isEnabled: Bool { config.enableWishlist }
+    var isEnabled: Bool { config.isOn(Self.settingKey) }
 
     var screenTitle: String { "Deseos" }
     var screenIcon: String { "heart" }
@@ -80,7 +88,7 @@ extension WishlistPlugin: ScreenPlugin {
     }
 
     func settingsView() -> some View {
-        Toggle("O2: Mostrar lista de deseos", isOn: config.binding(\.enableWishlist))
+        Toggle("O2: Mostrar lista de deseos", isOn: config.binding(forKey: Self.settingKey))
     }
 }
 #endif

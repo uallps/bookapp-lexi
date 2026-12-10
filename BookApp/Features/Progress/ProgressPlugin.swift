@@ -6,6 +6,9 @@ import Observation
 /// como plugin de datos, lo borra cuando se borra el libro.
 @Observable
 final class ProgressPlugin: DataPlugin {
+    /// Clave de su interruptor en Ajustes. La guarda `AppConfig` sin saber de quién es.
+    static let settingKey = "enableProgress"
+
     let name = "Progreso de lectura"
 
     /// Los progresos guardados. Cada cambio se guarda.
@@ -16,6 +19,11 @@ final class ProgressPlugin: DataPlugin {
     @ObservationIgnored private let config: AppConfig
     @ObservationIgnored private let storageProvider: ProgressStorageProvider
     @ObservationIgnored private var loaded = false
+
+    /// El que usa el registro al cargar el manifiesto.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
 
     init(config: AppConfig, storageProvider: ProgressStorageProvider = JSONProgressStorageProvider()) {
         self.config = config
@@ -90,7 +98,7 @@ final class ProgressPlugin: DataPlugin {
 // MARK: - ViewPlugin: las vistas que aporta
 
 extension ProgressPlugin: ViewPlugin {
-    var isEnabled: Bool { config.enableProgress }
+    var isEnabled: Bool { config.isOn(Self.settingKey) }
 
     func bookRowView(for book: Book) -> (some View)? {
         progress(for: book.id).map { Text($0.summary).lexiRowCaption() }
@@ -102,7 +110,7 @@ extension ProgressPlugin: ViewPlugin {
     }
 
     func settingsView() -> some View {
-        Toggle("F1: Mostrar progreso de lectura", isOn: config.binding(\.enableProgress))
+        Toggle("F1: Mostrar progreso de lectura", isOn: config.binding(forKey: Self.settingKey))
     }
 }
 #endif

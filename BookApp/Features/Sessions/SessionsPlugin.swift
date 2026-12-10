@@ -7,6 +7,9 @@ import Observation
 /// Como plugin de datos, borra las sesiones de un libro cuando se borra el libro.
 @Observable
 final class SessionsPlugin: DataPlugin {
+    /// Clave de su interruptor en Ajustes. La guarda `AppConfig` sin saber de quién es.
+    static let settingKey = "enableSessions"
+
     let name = "Sesiones de lectura"
 
     /// Las sesiones guardadas, de todos los libros. Cada cambio se guarda.
@@ -19,6 +22,19 @@ final class SessionsPlugin: DataPlugin {
     @ObservationIgnored private let progress: ProgressPlugin
     @ObservationIgnored private let storage: JSONListStorage<ReadingSession>
     @ObservationIgnored private var loaded = false
+
+    /// «O5 requiere F1»: el registro no carga un producto que lleve este plugin sin el de
+    /// progreso, y crea antes el de progreso.
+    static var requires: [any FeaturePlugin.Type] { [ProgressPlugin.self] }
+
+    /// El que usa el registro al cargar el manifiesto. El plugin de progreso ya está
+    /// creado: lo ha declarado en `requires`.
+    convenience init(context: PluginContext) {
+        guard let progress = context.plugin(ProgressPlugin.self) else {
+            fatalError("O5 Sesiones requiere el plugin de progreso (F1)")
+        }
+        self.init(config: context.config, progress: progress)
+    }
 
     /// Por defecto guarda en sessions.json; en pruebas se le pasa otro fichero.
     init(config: AppConfig, progress: ProgressPlugin, storage: JSONListStorage<ReadingSession>? = nil) {
@@ -98,7 +114,7 @@ final class SessionsPlugin: DataPlugin {
 
 extension SessionsPlugin: ViewPlugin {
     /// O5 requiere F1: con el progreso apagado, tampoco se ven las sesiones.
-    var isEnabled: Bool { config.enableSessions && config.enableProgress }
+    var isEnabled: Bool { config.isOn(Self.settingKey) && progress.isEnabled }
 
     func bookDetailView(for book: Book) -> (some View)? {
         BookSessionsSection(plugin: self, bookID: book.id)
@@ -106,7 +122,7 @@ extension SessionsPlugin: ViewPlugin {
     }
 
     func settingsView() -> some View {
-        Toggle("O5: Sesiones de lectura", isOn: config.binding(\.enableSessions))
+        Toggle("O5: Sesiones de lectura", isOn: config.binding(forKey: Self.settingKey))
     }
 }
 #endif
