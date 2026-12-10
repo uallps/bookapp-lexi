@@ -83,7 +83,7 @@ $w = Get-AppWindow $app.Id
 Click-Sidebar "Ajustes"
 foreach ($setting in "F1: Mostrar progreso de lectura", "F2: Notas y citas", "F3: Categorías",
     "F4: Valoraciones", "F5: Estadísticas", "O1: Favoritos", "O2: Mostrar lista de deseos", "O3: Mostrar meta de lectura", "O4: Préstamos",
-    "O5: Sesiones de lectura", "O6: Búsqueda y ordenación", "O7: Exportar biblioteca", "O8: Importar biblioteca", "O9: Datos de edición", "O10: Mostrar fechas de lectura") {
+    "O5: Sesiones de lectura", "O6: Búsqueda y ordenación", "O7: Exportar biblioteca", "O8: Importar biblioteca", "O9: Datos de edición", "O10: Mostrar fechas de lectura", "Open Library: completar por ISBN") {
     Enable-Setting $w $setting
 }
 Snap $w "c-1-ajustes"
@@ -146,6 +146,20 @@ foreach ($text in "Progreso: 25/300*", "Releer el final", "Novela", "Favorito", 
 if (-not (Click-Text $w "← Back")) { throw "No hay botón para volver" }
 Snap $w "c-7-lista-final"
 foreach ($text in "★ 1", "★ Favorito", "Progreso: 25/300*", "★★★★☆", "Categoría: Novela", "1 nota", "Prestado a Ana", "Alianza (2019)") { Assert-Visible $text }
+
+# Sesión 11: Open Library completa la edición a partir del ISBN, por internet.
+Show-Text "Cien años de soledad"
+if (-not (Click-Text $w "Cien años de soledad")) { throw "No está la fila Cien años de soledad" }
+Show-Text "Edición"; Click-Field 0 (Top-Of "Edición"); Send-Text "9780060883287"
+Show-Text "Open Library"; Click-Button 0 (Top-Of "Open Library")   # Completar con Open Library
+for ($i = 0; $i -lt 15; $i++) {
+    if (Get-Controls $w | Where-Object { $_.Text -like "Encontrado:*" }) { break }
+    Start-Sleep -Seconds 2
+}
+Assert-Visible "Encontrado: One Hundred Years of Solitude"
+Show-Text "Encontrado:*"; Snap $w "c-8-open-library"
+$editions = Get-Content (Join-Path $docs "editions.json") -Raw
+if ($editions -notlike "*Harper Perennial Modern Classics*" -or $editions -notlike '*"year":2006*') { throw "editions.json no tiene los datos de Open Library: $editions" }
 
 Stop-Process -Id $app.Id -Force
 Write-Host "Prueba de Windows de Completa superada"

@@ -19,7 +19,7 @@ mkdir -p "$DOCS" ~/.config
 rm -f "$DOCS"/*.json "$DOCS"/*.csv
 {
   echo '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>'
-  for flag in Progress Notes Categories Ratings Statistics Loans Edition Favorites Wishlist Goals Sessions Busqueda Export Import ReadingDates; do
+  for flag in Progress Notes Categories Ratings Statistics Loans Edition Favorites Wishlist Goals Sessions Busqueda Export Import ReadingDates OpenLibrary; do
     echo "<key>enable$flag</key><true/>"
   done
   echo '</dict></plist>'
@@ -84,5 +84,13 @@ kill $APP; sleep 1
 
 start; shot 10-tras-reiniciar
 at has label "Solaris"
+
+# Sesión 11: Open Library completa la edición a partir del ISBN, por internet.
+at click label "Cien años de soledad"
+at type text "ISBN" "9780060883287"
+at press button "Completar con Open Library"
+for i in $(seq 1 15); do $AT has label "Encontrado:*" >/dev/null 2>&1 && break; sleep 2; done
+at click label "Encontrado: One Hundred Years of Solitude"; shot 11-open-library
+saved editions.json "Harper Perennial Modern Classics"; saved editions.json '"year":2006'
 kill $APP
 echo "Prueba de Completa superada"

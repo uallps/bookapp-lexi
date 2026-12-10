@@ -89,4 +89,18 @@ saved editions.json Alianza
 saved editions.json 2019
 sidebar 2; sidebar 1; shot 17-libros-o4-o9
 stop
+
+# Sesión 11: Open Library (requiere O9) completa la edición a partir del ISBN, por internet.
+start Edition OpenLibrary
+open_row 2                                                      # un libro sin datos de edición
+type_in "ISBN" 9780060883287
+nth AXButton "Open Library" 0                                   # Completar con Open Library
+for i in $(seq 1 15); do
+  osascript "$AX" "$PROC" click AXStaticText "Encontrado: One Hundred*" >/dev/null 2>&1 && break; sleep 2
+done
+osascript "$AX" "$PROC" click AXStaticText "Encontrado: One Hundred*" >/dev/null || fail
+shot 18-open-library
+saved editions.json "Harper Perennial Modern Classics"
+saved editions.json 2006
+stop
 echo "Prueba de Mac superada"
