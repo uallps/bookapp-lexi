@@ -16,6 +16,8 @@ public static class Win {
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int index);
+    public static bool TabStop(IntPtr h) { return (GetWindowLong(h, -16) & 0x00010000) != 0; }   // GWL_STYLE, WS_TABSTOP
     [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr h, EnumProc f, IntPtr p);
     [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr p);
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
@@ -64,7 +66,7 @@ function Get-Controls([IntPtr]$h) {
     foreach ($c in [Win]::Children($h)) {
         if (-not [Win]::IsWindowVisible($c)) { continue }
         $r = New-Object RECT; [Win]::GetWindowRect($c, [ref]$r) | Out-Null
-        [pscustomobject]@{ Class = [Win]::Cls($c); Text = [Win]::Text($c);
+        [pscustomobject]@{ Class = [Win]::Cls($c); Text = [Win]::Text($c); TabStop = [Win]::TabStop($c);
             X = $r.Left; Y = $r.Top; W = $r.Right - $r.Left; H = $r.Bottom - $r.Top }
     }
 }
@@ -116,7 +118,13 @@ function Click-Text([IntPtr]$h, [string]$text, [switch]$Right) {
 function Enable-Setting([IntPtr]$h, [string]$text) {
     $box = [Win]::Children($h) | Where-Object { [Win]::IsWindowVisible($_) -and [Win]::Text($_) -eq $text } | Select-Object -First 1
     if (-not $box) { throw "No está el ajuste '$text'" }
-    if (-not [Win]::Checked($box)) { Click-Text $h $text | Out-Null }
+    if ([Win]::Checked($box)) { return }
+    # BM_CLICK: pulsa la casilla aunque haya quedado fuera de la vista (los ajustes ya no caben en la ventana).
+    [Win]::SendMessage($box, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+    Start-Sleep -Milliseconds 1200
+    # Al cambiar un ajuste la pantalla se puede volver a construir: se busca la casilla otra vez.
+    $box = [Win]::Children($h) | Where-Object { [Win]::IsWindowVisible($_) -and [Win]::Text($_) -eq $text } | Select-Object -First 1
+    if (-not $box -or -not [Win]::Checked($box)) { throw "No se ha podido activar '$text'" }
 }
 
 # Diagnóstico: ventanas de primer nivel de un proceso y errores recientes de aplicaciones.
@@ -154,7 +162,21 @@ function Click-Class([IntPtr]$h, [string]$class) {
 }
 
 # Escribe texto con el teclado en el control que tenga el foco.
-function Send-Text([string]$text) { [System.Windows.Forms.SendKeys]::SendWait($text); Start-Sleep -Milliseconds 1500 }
+# Texto letra a letra y con pausas: cada cambio se guarda y vuelve a construir la pantalla, y una
+# tecla que llega mientras tanto se pierde. Las teclas especiales ({END}, ^a) van tal cual.
+function Send-Text([string]$text) {
+    if ($text -match '[{}^%+~]') {
+        [System.Windows.Forms.SendKeys]::SendWait($text)
+    } else {
+        foreach ($ch in $text.ToCharArray()) {
+            $key = [string]$ch
+            if ('()[]'.Contains($key)) { $key = "{$key}" }
+            [System.Windows.Forms.SendKeys]::SendWait($key)
+            Start-Sleep -Milliseconds 150
+        }
+    }
+    Start-Sleep -Milliseconds 2000
+}
 
 # Captura y lista de controles con el mismo nombre.
 function Snap([IntPtr]$h, [string]$name) { Save-Screenshot $name; Save-Controls $h $name }
