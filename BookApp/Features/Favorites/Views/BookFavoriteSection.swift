@@ -7,7 +7,7 @@ struct BookFavoriteSection: View {
     let bookID: UUID
 
     var body: some View {
-        Section(header: Text("Favoritos")) {
+        LexiSection("Favoritos") {
             Toggle("Favorito", isOn: Binding(
                 get: { plugin.isFavorite(bookID) },
                 set: { plugin.setFavorite($0, for: bookID) }
@@ -15,4 +15,14 @@ struct BookFavoriteSection: View {
         }
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Favorito del libro") {
+    BookFavoriteSection(
+        plugin: FavoritesPlugin(config: PreviewData.config(), storage: PreviewData.storage()),
+        bookID: PreviewData.book.id
+    )
+    .lexiPreview()
+}
+#endif
 #endif

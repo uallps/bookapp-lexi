@@ -7,7 +7,7 @@ struct BookDatesSection: View {
     let bookID: UUID
 
     var body: some View {
-        Section(header: Text("Fechas")) {
+        LexiSection("Fechas") {
             if let dates = plugin.dates(for: bookID) {
                 Text(dates.summary)
             } else {
@@ -17,4 +17,14 @@ struct BookDatesSection: View {
         }
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Fechas de lectura") {
+    BookDatesSection(
+        plugin: ReadingDatesPlugin(config: PreviewData.config(), storageProvider: PreviewReadingDatesStorage()),
+        bookID: PreviewData.book.id
+    )
+    .lexiPreview()
+}
+#endif
 #endif

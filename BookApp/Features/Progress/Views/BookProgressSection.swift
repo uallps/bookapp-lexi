@@ -7,9 +7,14 @@ struct BookProgressSection: View {
     let bookID: UUID
 
     var body: some View {
-        Section(header: Text("Progreso")) {
+        LexiSection("Progreso") {
             if let progress = plugin.progress(for: bookID) {
                 Text(progress.summary)
+                    .font(.headline)
+                if progress.totalPages > 0 {
+                    LexiProgressBar(fraction: Double(progress.currentPage) / Double(progress.totalPages),
+                                    track: LexiTheme.surfaceElevated)
+                }
                 HStack {
                     Button("-10 págs") { plugin.advance(bookID: bookID, by: -10) }
                     Button("+10 págs") { plugin.advance(bookID: bookID, by: 10) }
@@ -27,4 +32,13 @@ struct BookProgressSection: View {
         }
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Progreso") {
+    let book = PreviewData.book
+    let storage = PreviewProgressStorage([BookProgress(bookID: book.id, totalPages: 300, currentPage: 174)])
+    BookProgressSection(plugin: ProgressPlugin(config: PreviewData.config(), storageProvider: storage), bookID: book.id)
+        .lexiPreview()
+}
+#endif
 #endif

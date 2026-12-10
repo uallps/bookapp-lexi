@@ -8,11 +8,11 @@ struct BookEditionSection: View {
 
     var body: some View {
         let edition = plugin.edition(for: bookID)
-        Section(header: Text("Edición")) {
+        LexiSection("Edición") {
             TextField("ISBN", text: binding(\.isbn))
             if edition.hasInvalidISBN {
                 Text("ISBN no válido")
-                    .bookCaption(color: .red)
+                    .bookCaption(color: LexiTheme.danger)
             }
             TextField("Editorial", text: binding(\.publisher))
             TextField("Año", text: Binding(
@@ -21,7 +21,7 @@ struct BookEditionSection: View {
             ))
             if edition.hasInvalidYear() {
                 Text("Año no válido")
-                    .bookCaption(color: .red)
+                    .bookCaption(color: LexiTheme.danger)
             }
         }
     }
@@ -37,4 +37,14 @@ struct BookEditionSection: View {
         )
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Edición") {
+    BookEditionSection(
+        plugin: EditionPlugin(config: PreviewData.config(), storage: PreviewData.storage()),
+        bookID: PreviewData.book.id
+    )
+    .lexiPreview()
+}
+#endif
 #endif

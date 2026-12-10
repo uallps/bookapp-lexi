@@ -1,49 +1,37 @@
 import SwiftUI
 
-/// Portada generada de forma determinista con un color fijo de la paleta,
-/// detalles de lomo inspirados en el prototipo y la inicial del título.
+/// Portada de un libro como las del prototipo: un lomo de color con dos franjas arriba.
+/// El color sale del id del libro, así que es siempre el mismo.
 struct BookCoverView: View {
-    let title: String
     let color: Color
     var width: CGFloat = 40
     var height: CGFloat = 56
 
-    private var initial: String {
-        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.first.map { String($0).uppercased() } ?? "L"
-    }
-
     var body: some View {
-        ZStack(alignment: .leading) {
-            RoundedRectangle(cornerRadius: LexiTheme.Radius.small)
-                .fill(color)
-                .frame(width: width, height: height)
-
-            // Lomo sutil en el borde izquierdo, como en las portadas del prototipo.
+        VStack(alignment: .leading, spacing: 3) {
             Rectangle()
-                .fill(LexiTheme.textPrimary.opacity(0.14))
-                .frame(width: 4, height: height)
-
-            VStack(spacing: LexiTheme.Spacing.xs) {
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(LexiTheme.amber.opacity(0.75))
-                    .frame(width: width * 0.48, height: 3)
-
-                Text(initial)
-                    .font(.headline)
-                    .fontWeight(.bold)
-                    .foregroundColor(LexiTheme.textPrimary)
-
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(LexiTheme.textPrimary.opacity(0.35))
-                    .frame(width: width * 0.36, height: 2)
-            }
-            .frame(width: width, height: height)
+                .fill(LexiTheme.amber)
+                .frame(width: width * 0.62, height: 3)
+            Rectangle()
+                .fill(LexiTheme.textPrimary)
+                .frame(width: width * 0.4, height: 2)
+            Spacer(minLength: 0)
         }
-        .clipShape(RoundedRectangle(cornerRadius: LexiTheme.Radius.small))
-        .overlay(
-            RoundedRectangle(cornerRadius: LexiTheme.Radius.small)
-                .stroke(LexiTheme.textPrimary.opacity(0.16), lineWidth: 1)
-        )
+        .padding(.top, LexiTheme.Spacing.sm)
+        .padding(.leading, LexiTheme.Spacing.sm)
+        .frame(width: width, height: height, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: LexiTheme.Radius.small).fill(color))
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Portadas") {
+    HStack(spacing: 16) {
+        ForEach(PreviewData.books) { book in
+            BookCoverView(color: LexiTheme.coverColor(for: book.id))
+        }
+        BookCoverView(color: LexiTheme.coverColor(for: PreviewData.book.id), width: 72, height: 104)
+    }
+    .lexiPreview()
+}
+#endif

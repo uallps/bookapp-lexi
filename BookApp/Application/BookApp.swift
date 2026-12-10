@@ -36,6 +36,7 @@ struct BookApp: App {
             .onChange(of: config.storageType) { _, storageType in
                 bookViewModel = BookListViewModel(storageProvider: storageType.makeProvider())
             }
+            .lexiAppearance()
 #else
             NavigationSplitView {
                 List(selection: $selection) {
@@ -71,6 +72,7 @@ struct BookApp: App {
             .onChange(of: config.storageType) { _, storageType in
                 bookViewModel = BookListViewModel(storageProvider: storageType.makeProvider())
             }
+            .lexiAppearance()
 #endif
         }
     }

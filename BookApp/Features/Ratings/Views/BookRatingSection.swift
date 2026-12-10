@@ -8,10 +8,15 @@ struct BookRatingSection: View {
 
     var body: some View {
         let rating = plugin.rating(for: bookID)
-        Section(header: Text("Valoración")) {
-            HStack {
+        LexiSection("Valoración") {
+            Text("¿Qué te ha parecido?")
+                .bookCaption()
+            HStack(spacing: LexiTheme.Spacing.sm) {
                 ForEach(Array(BookRating.range), id: \.self) { star in
                     Button(star <= (rating?.stars ?? 0) ? "★" : "☆") { plugin.setStars(star, for: bookID) }
+                        .buttonStyle(.plain)
+                        .font(.title2)
+                        .foregroundColor(LexiTheme.amber)
                         .accessibilityLabel(star == 1 ? "1 estrella" : "\(star) estrellas")
                 }
             }
@@ -25,4 +30,14 @@ struct BookRatingSection: View {
         }
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Valoración") {
+    BookRatingSection(
+        plugin: RatingsPlugin(config: PreviewData.config(), storage: PreviewData.storage()),
+        bookID: PreviewData.book.id
+    )
+    .lexiPreview()
+}
+#endif
 #endif

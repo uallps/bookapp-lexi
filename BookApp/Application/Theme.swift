@@ -1,75 +1,88 @@
 import SwiftUI
 
-/// Tipo de espaciado compatible con SwiftUI (`CGFloat` en Apple) y SwiftOpenUI (`Int` en Windows y Linux).
+// El tema de Lexi: colores, tipografía y piezas de diseño en un solo sitio.
+// Para cambiar el aspecto se toca este fichero, no las vistas.
+
+/// Medida para `spacing:` y `padding(_:)`: `CGFloat` en Apple e `Int` en SwiftOpenUI (Windows y Linux).
 #if os(macOS) || os(iOS)
 typealias LexiSpacing = CGFloat
 #else
 typealias LexiSpacing = Int
 #endif
 
-/// Sistema de diseño de Lexi: paleta, escala de espacios, radios, estilos de texto
-/// y modificadores compartidos entre macOS, Windows y Linux.
+/// Sistema de diseño de Lexi, sacado del prototipo: verde bosque, crema y ámbar.
 enum LexiTheme {
     // MARK: - Paleta
 
-    /// Fondo principal verde bosque profundo.
+    /// Fondo de las pantallas: verde bosque profundo.
     static let background = Color(red: 0.047, green: 0.125, blue: 0.090)
-    /// Superficie de tarjetas oscuras (filas, resúmenes, detalle).
+    /// Tarjetas oscuras (filas de libros, resúmenes).
     static let surface = Color(red: 0.078, green: 0.184, blue: 0.133)
-    /// Superficie elevada para pistas de progreso y chips inactivos.
-    static let surfaceElevated = Color(red: 0.106, green: 0.235, blue: 0.173)
-    /// Borde sutil sobre superficies oscuras.
-    static let border = Color(red: 0.157, green: 0.294, blue: 0.227)
+    /// Pistas de progreso y elementos sobre las tarjetas oscuras.
+    static let surfaceElevated = Color(red: 0.122, green: 0.263, blue: 0.192)
 
-    /// Superficie clara crema cálido (tarjetas destacadas y secciones con controles nativos).
+    /// Tarjetas claras en crema cálido.
     static let lightSurface = Color(red: 0.957, green: 0.945, blue: 0.918)
-    /// Borde sutil sobre tarjetas claras.
-    static let lightBorder = Color(red: 0.847, green: 0.835, blue: 0.796)
 
-    /// Acento ámbar-oro de la marca.
-    static let amber = Color(red: 0.910, green: 0.616, blue: 0.118)
-    /// Texto oscuro sobre botones y píldoras ámbar.
+    /// Acento ámbar de la marca.
+    static let amber = Color(red: 0.941, green: 0.659, blue: 0.239)
+    /// Texto sobre el ámbar.
     static let onAmber = Color(red: 0.055, green: 0.133, blue: 0.098)
 
     /// Texto principal sobre fondos oscuros.
     static let textPrimary = Color(red: 0.957, green: 0.945, blue: 0.918)
     /// Texto secundario sobre fondos oscuros.
-    static let textSecondary = Color(red: 0.580, green: 0.678, blue: 0.627)
+    static let textSecondary = Color(red: 0.620, green: 0.710, blue: 0.663)
     /// Texto principal sobre tarjetas claras.
     static let textOnLight = Color(red: 0.055, green: 0.133, blue: 0.098)
     /// Texto secundario sobre tarjetas claras.
     static let textSecondaryOnLight = Color(red: 0.275, green: 0.380, blue: 0.329)
 
-    /// Verde esmeralda para estados completados.
+    /// Verde de los libros leídos.
     static let success = Color(red: 0.357, green: 0.769, blue: 0.537)
-    /// Salvia claro para estado pendiente sobre fondo oscuro.
+    /// Salvia de los libros pendientes.
     static let pending = Color(red: 0.655, green: 0.749, blue: 0.698)
-    /// Coral suave para errores y avisos.
+    /// Coral de los errores.
     static let danger = Color(red: 0.878, green: 0.424, blue: 0.353)
 
-    /// Paleta fija para portadas generadas de forma determinista.
+    // MARK: - Paneles con controles
+
+    // Los paneles llevan los controles del sistema (campos, interruptores, botones).
+    // En Mac la app va en modo oscuro y los controles se ven bien sobre verde; en Windows
+    // y Linux los controles son claros, así que el panel es crema como las tarjetas del prototipo.
+#if os(macOS) || os(iOS)
+    static let panel = surface
+    static let panelText = textPrimary
+    static let panelSecondaryText = textSecondary
+#else
+    static let panel = lightSurface
+    static let panelText = textOnLight
+    static let panelSecondaryText = textSecondaryOnLight
+#endif
+
+    // MARK: - Portadas
+
+    /// Colores de las portadas, como los lomos del prototipo.
     static let coverPalette: [Color] = [
-        Color(red: 0.494, green: 0.271, blue: 0.137), // Terracota
-        Color(red: 0.149, green: 0.325, blue: 0.369), // Azul pizarra
-        Color(red: 0.239, green: 0.388, blue: 0.259), // Musgo cálido
-        Color(red: 0.612, green: 0.416, blue: 0.133), // Ocre
-        Color(red: 0.431, green: 0.204, blue: 0.204), // Burdeos
-        Color(red: 0.200, green: 0.271, blue: 0.369), // Índigo
+        Color(red: 0.545, green: 0.282, blue: 0.157), // Terracota
+        Color(red: 0.149, green: 0.365, blue: 0.431), // Azul petróleo
+        Color(red: 0.239, green: 0.459, blue: 0.318), // Musgo
+        Color(red: 0.776, green: 0.384, blue: 0.180), // Naranja tostado
+        Color(red: 0.471, green: 0.204, blue: 0.204), // Burdeos
+        Color(red: 0.200, green: 0.271, blue: 0.420), // Índigo
     ]
 
-    /// Color estable para la portada de un libro a partir de su `id` (sin usar `hashValue`).
+    /// Color fijo de la portada de un libro: siempre el mismo para el mismo id.
     static func coverColor(for id: UUID) -> Color {
-        let index = stableIndex(for: id.uuidString, count: coverPalette.count)
-        return coverPalette[index]
+        coverPalette[stableIndex(for: id.uuidString, count: coverPalette.count)]
     }
 
-    /// Color estable para una cadena (p. ej. deseos que aún no tienen libro).
+    /// Color fijo para un título (deseos, que aún no son libros).
     static func coverColor(for title: String) -> Color {
-        let index = stableIndex(for: title, count: coverPalette.count)
-        return coverPalette[index]
+        coverPalette[stableIndex(for: title, count: coverPalette.count)]
     }
 
-    /// Hash FNV-1a determinista entre ejecuciones.
+    /// Hash FNV-1a: igual en cada ejecución, a diferencia de `hashValue`.
     private static func stableIndex(for seed: String, count: Int) -> Int {
         var hash: UInt64 = 14_695_981_039_346_656_037
         for byte in seed.utf8 {
@@ -90,126 +103,217 @@ enum LexiTheme {
     }
 
     enum Radius {
-        static let small: CGFloat = 8
+        static let small: CGFloat = 6
         static let medium: CGFloat = 14
         static let pill: CGFloat = 999
     }
 }
 
+// MARK: - Tipografía
+
+extension Font {
+    /// Título de pantalla, con serifa como en el prototipo.
+    static let lexiLargeTitle = Font.system(size: 28, weight: .bold, design: .serif)
+    /// Título de una sección o de una tarjeta.
+    static let lexiTitle = Font.system(size: 18, weight: .bold, design: .serif)
+    /// Cifras destacadas (estadísticas).
+    static let lexiNumber = Font.system(size: 24, weight: .bold, design: .serif)
+}
+
 extension Color {
-    /// Color principal de acento de Lexi.
+    /// Color de acento de la app.
     static let bookAccent = LexiTheme.amber
 }
 
-/// Estilo del texto secundario sobre tarjetas claras.
+// MARK: - Estilos de texto y tarjetas
+
+/// Estilo del texto secundario dentro de un panel.
 struct CaptionStyle: ViewModifier {
-    var color: Color = LexiTheme.textSecondaryOnLight
+    var color: Color = LexiTheme.panelSecondaryText
 
     func body(content: Content) -> some View {
         content
             .font(.caption)
             .foregroundColor(color)
-    }
-}
-
-/// Estilo del texto secundario sobre tarjetas oscuras (filas, resúmenes).
-struct RowCaptionStyle: ViewModifier {
-    var color: Color = LexiTheme.textSecondary
-
-    func body(content: Content) -> some View {
-        content
-            .font(.caption)
-            .foregroundColor(color)
-    }
-}
-
-/// Tarjeta oscura estándar de Lexi.
-struct LexiCardModifier: ViewModifier {
-    var background: Color = LexiTheme.surface
-    var borderColor: Color = LexiTheme.border
-    var cornerRadius: CGFloat = LexiTheme.Radius.medium
-    var padding: LexiSpacing = LexiTheme.Spacing.md
-
-    func body(content: Content) -> some View {
-        content
-            .padding(padding)
-            .background(background)
-            .cornerRadius(cornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .stroke(borderColor, lineWidth: 1)
-            )
     }
 }
 
 extension View {
-    /// Aplica el estilo de texto secundario sobre superficies claras.
-    func bookCaption(color: Color = LexiTheme.textSecondaryOnLight) -> some View {
+    /// Texto secundario dentro de un panel: `Text("…").bookCaption()`,
+    /// o con otro color: `.bookCaption(color: LexiTheme.danger)`.
+    func bookCaption(color: Color = LexiTheme.panelSecondaryText) -> some View {
         modifier(CaptionStyle(color: color))
     }
 
-    /// Aplica el estilo de texto secundario sobre superficies oscuras.
+    /// Texto secundario sobre las tarjetas oscuras (filas de libros).
     func lexiRowCaption(color: Color = LexiTheme.textSecondary) -> some View {
-        modifier(RowCaptionStyle(color: color))
+        modifier(CaptionStyle(color: color))
     }
 
-    /// Envuelve la vista en una tarjeta oscura verde musgo con borde sutil.
-    func lexiCard(
-        background: Color = LexiTheme.surface,
-        borderColor: Color = LexiTheme.border,
-        cornerRadius: CGFloat = LexiTheme.Radius.medium,
-        padding: LexiSpacing = LexiTheme.Spacing.md
-    ) -> some View {
-        modifier(LexiCardModifier(
-            background: background,
-            borderColor: borderColor,
-            cornerRadius: cornerRadius,
-            padding: padding
-        ))
+    /// Etiqueta pequeña en mayúsculas y ámbar, como «LEYENDO AHORA» en el prototipo.
+    func lexiOverline() -> some View {
+        font(.caption2)
+            .fontWeight(.bold)
+            .foregroundColor(LexiTheme.amber)
     }
 
-    /// Envuelve la vista en una tarjeta clara en crema cálido para controles nativos.
-    func lexiLightCard(padding: LexiSpacing = LexiTheme.Spacing.lg) -> some View {
-        lexiCard(
-            background: LexiTheme.lightSurface,
-            borderColor: LexiTheme.lightBorder,
-            cornerRadius: LexiTheme.Radius.medium,
-            padding: padding
-        )
+    /// Tarjeta: ocupa el ancho, con márgenes y un fondo redondeado.
+    /// Se dibuja con un fondo de forma rellena, el único que Windows pasa a lo que hay dentro;
+    /// allí las esquinas salen rectas.
+    func lexiCard(_ color: Color = LexiTheme.surface, padding: LexiSpacing = LexiTheme.Spacing.lg) -> some View {
+        fillsWidthOnLinux()
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: LexiTheme.Radius.medium).fill(color))
     }
 
-    /// Oculta el fondo nativo de `List` / `Form` solo en plataformas Apple;
-    /// en Windows y Linux SwiftOpenUI dibuja ya sobre el fondo del contenedor.
-    func lexiScrollBackgroundHidden() -> some View {
-#if os(macOS) || os(iOS)
-        scrollContentBackground(.hidden)
+    /// En GTK el fondo de una tarjeta mide lo que su contenido aunque el marco sea más ancho:
+    /// un Spacer al lado lo estira hasta el borde. En Windows un Spacer descoloca el panel.
+    @ViewBuilder
+    private func fillsWidthOnLinux() -> some View {
+#if os(Linux)
+        HStack(spacing: 0) {
+            self
+            Spacer(minLength: 0)
+        }
 #else
         self
 #endif
     }
 
-    /// Formularios agrupados y con márgenes en Mac. SwiftOpenUI ya los dibuja así,
-    /// pero sin desplazamiento: se lo añade un ScrollView para que quepan todas las secciones.
-    func bookForm() -> some View {
-#if os(macOS)
-        formStyle(.grouped)
-#elseif os(iOS)
-        self
-#elseif os(Windows)
-        // El ScrollView de Windows separa los elementos del Form y pierde sus márgenes: se los da el VStack.
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) { self }
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .topLeading)
-        }
+    /// Panel para controles del sistema (ver `LexiTheme.panel`).
+    func lexiPanel() -> some View {
+        lexiCard(LexiTheme.panel)
+    }
+
+    /// Aspecto de toda la app: en Mac, modo oscuro y acento ámbar, para que los controles
+    /// del sistema combinen con el verde. SwiftOpenUI no tiene modo oscuro: allí no cambia nada.
+    func lexiAppearance() -> some View {
+#if os(macOS) || os(iOS)
+        preferredColorScheme(.dark)
+            .tint(LexiTheme.amber)
 #else
-        ScrollView { self }
+        self
+#endif
+    }
+
+    /// Botón principal: ámbar en Mac. En Windows y Linux, SwiftOpenUI solo lo rellena de azul,
+    /// que no es de la paleta, así que allí lleva el borde de un botón normal.
+    func lexiPrimaryButton() -> some View {
+#if os(macOS) || os(iOS)
+        buttonStyle(.borderedProminent)
+            .tint(LexiTheme.amber)
+            .foregroundColor(LexiTheme.onAmber)
+#else
+        buttonStyle(.bordered)
 #endif
     }
 }
 
+// MARK: - Piezas de pantalla
+
+/// Pantalla de Lexi: fondo verde, título con serifa y el contenido en columna con desplazamiento.
+struct LexiScreen<Content: View>: View {
+    let title: String
+    var subtitle: String? = nil
+    /// Si la pantalla va sin barra de navegación encima (Deseos, Ajustes): en Windows ocupa más alto.
+    var withoutNavigationBar = false
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: LexiTheme.Spacing.lg) {
+                VStack(alignment: .leading, spacing: LexiTheme.Spacing.xs) {
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(.subheadline)
+                            .foregroundColor(LexiTheme.textSecondary)
+                    }
+                    Text(title)
+                        .font(.lexiLargeTitle)
+                        .foregroundColor(LexiTheme.textPrimary)
+                }
+                content
+            }
+            .padding(LexiTheme.Spacing.xl)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .fillsScrollViewOnWindows(withoutNavigationBar: withoutNavigationBar)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(LexiTheme.background)
+    }
+}
+
+private extension View {
+    /// En Windows, la zona de un ScrollView que no cubre el contenido se pinta de blanco: una pantalla
+    /// corta (la lista con pocos libros) mide al menos lo que se ve en la ventana de 900x700
+    /// (661 puntos de alto, 629 bajo la barra de navegación).
+    func fillsScrollViewOnWindows(withoutNavigationBar: Bool) -> some View {
+#if os(Windows)
+        frame(minHeight: withoutNavigationBar ? 661 : 629, alignment: .topLeading)
+#else
+        self
+#endif
+    }
+}
+
+/// Sección con título y su contenido en un panel. Sustituye a `Section` de los formularios
+/// para que el aspecto sea el mismo en Mac, Windows y Linux.
+struct LexiSection<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    init(_ title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LexiTheme.Spacing.sm) {
+            Text(title)
+                .font(.lexiTitle)
+                .foregroundColor(LexiTheme.textPrimary)
+            VStack(alignment: .leading, spacing: LexiTheme.Spacing.md) {
+                content
+            }
+            .foregroundColor(LexiTheme.panelText)
+            // Sin esto, en Windows los botones de un panel claro se ven como texto suelto.
+            .buttonStyle(.bordered)
+            .lexiPanel()
+        }
+        // En GTK, sin esto la sección mide lo que su contenido y el panel no llega al borde.
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Barra de progreso ámbar sobre una pista, de ancho fijo para no depender de GeometryReader.
+struct LexiProgressBar: View {
+    /// Entre 0 y 1.
+    let fraction: Double
+    var width: CGFloat = 240
+    var track: Color = LexiTheme.surfaceElevated
+
+    var body: some View {
+        let clamped = min(max(fraction, 0), 1)
+        let filled = width * CGFloat(clamped)
+        HStack(spacing: 0) {
+            if filled > 0 {
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(LexiTheme.amber)
+                    .frame(width: filled, height: 6)
+            }
+            if width - filled > 0 {
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(track)
+                    .frame(width: width - filled, height: 6)
+            }
+        }
+        .frame(width: width, height: 6, alignment: .leading)
+    }
+}
+
 extension ReadingStatus {
-    /// Color de cada estado de lectura sobre tarjetas oscuras.
+    /// Color de cada estado de lectura.
     var color: Color {
         switch self {
         case .pending: return LexiTheme.pending
@@ -218,7 +322,7 @@ extension ReadingStatus {
         }
     }
 
-    /// Símbolo SF compatible con Apple, Windows y Linux para no depender solo del color.
+    /// Símbolo de cada estado, para no depender solo del color. Existe en los tres sistemas.
     var iconName: String {
         switch self {
         case .pending: return "bookmark"

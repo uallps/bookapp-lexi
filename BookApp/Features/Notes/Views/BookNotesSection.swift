@@ -7,7 +7,7 @@ struct BookNotesSection: View {
     let bookID: UUID
 
     var body: some View {
-        Section(header: Text("Notas y citas")) {
+        LexiSection("Notas y citas") {
             ForEach(plugin.notes(for: bookID)) { note in
                 HStack {
                     TextField(note.kind.rawValue, text: binding(for: note))
@@ -28,4 +28,14 @@ struct BookNotesSection: View {
         )
     }
 }
+
+#if os(macOS) || os(iOS)
+#Preview("Notas y citas") {
+    BookNotesSection(
+        plugin: NotesPlugin(config: PreviewData.config(), storage: PreviewData.storage()),
+        bookID: PreviewData.book.id
+    )
+    .lexiPreview()
+}
+#endif
 #endif

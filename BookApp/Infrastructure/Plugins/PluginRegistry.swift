@@ -92,10 +92,13 @@ final class PluginRegistry {
 
     /// Las filas de encima de los libros: por grupos y, dentro de cada uno, en orden de registro.
     func libraryViews(for library: BookLibrary) -> [PluginView] {
-        LibraryPlace.allCases.flatMap { place in
-            libraryPlugins.filter { $0.libraryPlace == place }.map { plugin in
-                PluginView(id: plugin.name, view: AnyView(plugin.libraryView(for: library)))
-            }
+        LibraryPlace.allCases.flatMap { libraryViews(for: library, in: $0) }
+    }
+
+    /// Las filas de un solo grupo, para que la lista las coloque juntas.
+    func libraryViews(for library: BookLibrary, in place: LibraryPlace) -> [PluginView] {
+        libraryPlugins.filter { $0.libraryPlace == place }.map { plugin in
+            PluginView(id: plugin.name, view: AnyView(plugin.libraryView(for: library)))
         }
     }
 
